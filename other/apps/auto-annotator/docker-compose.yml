@@ -1,5 +1,8 @@
+name: vtitan-auto-annotator
+
 services:
   ml-service:
+    container_name: vtitan-auto-annotator-ml-service
     build:
       context: .
       dockerfile: Dockerfile.ml-service
@@ -24,6 +27,7 @@ services:
     cpus: 4
 
   api:
+    container_name: vtitan-auto-annotator-api
     build:
       context: .
       dockerfile: Dockerfile.api
@@ -53,6 +57,7 @@ services:
     cpus: 1
 
   frontend:
+    container_name: vtitan-auto-annotator-frontend
     build:
       context: .
       dockerfile: Dockerfile.frontend
