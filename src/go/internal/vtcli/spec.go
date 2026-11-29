@@ -200,7 +200,7 @@ var curatedDomains = []Domain{
 	{ID: domainFleet, Title: "boards over SSH", TaskPrefix: "windows:"},
 	{ID: domainSim, Title: "simulation", TaskPrefix: "sim:"},
 	{ID: domainGen, Title: "generators", TaskPrefix: "gen:"},
-	{ID: domainFrontend, Title: "web frontend", TaskPrefix: "frontend:"},
+	{ID: domainFrontend, Title: "web frontend", TaskPrefix: "web:"},
 	{ID: domainBackend, Title: "telemetry backend", TaskPrefix: "backend:"},
 	{ID: domainConfig, Title: "config schemas", TaskPrefix: "config:"},
 	{ID: domainWorkflow, Title: "pipelines", TaskPrefix: "workflow:"},
@@ -240,7 +240,22 @@ var curatedSpec = slices.Concat(
 // the build (see spec_test.go).
 var exclusions = mergeExclusions(
 	goExclusions, simExclusions, robotExclusions, rpiExclusions,
-	autoAnnotatorExclusions, hailoExclusions)
+	autoAnnotatorExclusions, hailoExclusions, deprecatedExclusions)
+
+// deprecatedExclusions lists the old task names kept one cycle as aliases of
+// their estate names (module before verb, gen, fmt); delete each with its stub.
+var deprecatedExclusions = map[string]string{
+	"auto-annotator:openapi:generate:all":      "deprecated alias of auto-annotator:openapi:gen:all, kept one cycle",
+	"auto-annotator:openapi:generate:backend":  "deprecated alias of auto-annotator:openapi:gen:backend, kept one cycle",
+	"auto-annotator:openapi:generate:frontend": "deprecated alias of auto-annotator:openapi:gen:frontend, kept one cycle",
+	"auto-annotator:proto:generate":            "deprecated alias of auto-annotator:proto:gen, kept one cycle",
+	"auto-annotator:proto:generate:go":         "deprecated alias of auto-annotator:proto:gen:go, kept one cycle",
+	"auto-annotator:proto:generate:py":         "deprecated alias of auto-annotator:proto:gen:py, kept one cycle",
+	"auto-annotator:sqlc:generate":             "deprecated alias of auto-annotator:sqlc:gen, kept one cycle",
+	"backend:openapi:generate":                 "deprecated alias of backend:openapi:gen, kept one cycle",
+	"hailo:format":                             "deprecated alias of hailo:fmt, kept one cycle",
+	"workflow:generate":                        "deprecated alias of workflow:gen, kept one cycle",
+}
 
 // mergeExclusions joins the per-domain exclusion tables.
 func mergeExclusions(tables ...map[string]string) map[string]string {

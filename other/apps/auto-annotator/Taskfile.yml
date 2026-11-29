@@ -81,8 +81,7 @@ tasks:
 
   # Database (sqlc + goose migrations)
 
-  auto-annotator:sqlc:generate:
-    aliases: [auto-annotator:sqlc:gen]
+  auto-annotator:sqlc:gen:
     desc: Regenerate Go DB access code from db/migrations via sqlc
     dir: api
     cmds:
@@ -118,14 +117,14 @@ tasks:
     cmds:
       - pnpm exec redocly lint ../api/openapi.yaml --config ../.redocly.yaml
 
-  auto-annotator:openapi:generate:backend:
+  auto-annotator:openapi:gen:backend:
     desc: Generate Go types from OpenAPI spec
     deps: [auto-annotator:openapi:validate]
     cmds:
       - oapi-codegen -config .oapi-codegen.yaml api/openapi.yaml
       - echo "[OK] Generated api/internal/http/handlers/openapi.gen.go"
 
-  auto-annotator:openapi:generate:frontend:
+  auto-annotator:openapi:gen:frontend:
     desc: Generate TypeScript types from OpenAPI spec
     deps: [auto-annotator:openapi:validate]
     dir: frontend
@@ -133,23 +132,21 @@ tasks:
       - pnpm exec openapi-typescript ../api/openapi.yaml -o src/api/types.generated.ts
       - echo "[OK] Generated src/api/types.generated.ts"
 
-  auto-annotator:openapi:generate:all:
+  auto-annotator:openapi:gen:all:
     desc: Generate types for both backend and frontend
     cmds:
-      - task: auto-annotator:openapi:generate:backend
-      - task: auto-annotator:openapi:generate:frontend
+      - task: auto-annotator:openapi:gen:backend
+      - task: auto-annotator:openapi:gen:frontend
 
   # Shared gRPC contract (proto/)
 
-  auto-annotator:proto:generate:
-    aliases: [auto-annotator:proto:gen]
+  auto-annotator:proto:gen:
     desc: Regenerate Go + Python gRPC stubs from the shared proto contract
     cmds:
-      - task: auto-annotator:proto:generate:go
-      - task: auto-annotator:proto:generate:py
+      - task: auto-annotator:proto:gen:go
+      - task: auto-annotator:proto:gen:py
 
-  auto-annotator:proto:generate:go:
-    aliases: [auto-annotator:proto:gen:go]
+  auto-annotator:proto:gen:go:
     desc: Regenerate Go gRPC stubs (buf) into api/internal/compute/pb
     dir: proto
     cmds:
@@ -172,8 +169,7 @@ tasks:
     cmds:
       - buf breaking --against "../../.git#branch={{.BASE}},subdir=auto-annotator/proto"
 
-  auto-annotator:proto:generate:py:
-    aliases: [auto-annotator:proto:gen:py]
+  auto-annotator:proto:gen:py:
     desc: >-
       Regenerate Python gRPC stubs (+ .pyi type stubs for mypy) into
       ml-service/src/grpc_server/pb, and the buf.validate runtime stub the
@@ -411,3 +407,32 @@ tasks:
       - task: auto-annotator:ml-service:sync
       - task: auto-annotator:frontend:install
       - echo "Development environment initialized"
+
+  # Deprecated aliases, kept one cycle.
+  auto-annotator:openapi:generate:all:
+    desc: "Deprecated - use auto-annotator:openapi:gen:all"
+    cmds: [{task: auto-annotator:openapi:gen:all}]
+
+  auto-annotator:openapi:generate:backend:
+    desc: "Deprecated - use auto-annotator:openapi:gen:backend"
+    cmds: [{task: auto-annotator:openapi:gen:backend}]
+
+  auto-annotator:openapi:generate:frontend:
+    desc: "Deprecated - use auto-annotator:openapi:gen:frontend"
+    cmds: [{task: auto-annotator:openapi:gen:frontend}]
+
+  auto-annotator:proto:generate:go:
+    desc: "Deprecated - use auto-annotator:proto:gen:go"
+    cmds: [{task: auto-annotator:proto:gen:go}]
+
+  auto-annotator:proto:generate:py:
+    desc: "Deprecated - use auto-annotator:proto:gen:py"
+    cmds: [{task: auto-annotator:proto:gen:py}]
+
+  auto-annotator:proto:generate:
+    desc: "Deprecated - use auto-annotator:proto:gen"
+    cmds: [{task: auto-annotator:proto:gen}]
+
+  auto-annotator:sqlc:generate:
+    desc: "Deprecated - use auto-annotator:sqlc:gen"
+    cmds: [{task: auto-annotator:sqlc:gen}]

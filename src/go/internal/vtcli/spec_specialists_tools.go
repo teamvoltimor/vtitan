@@ -47,19 +47,19 @@ var autoAnnotatorToolsSpec = []Command{
 	},
 	{
 		Path:  []string{"annotator", "openapi", "generate"},
-		Task:  "auto-annotator:openapi:generate:all",
+		Task:  "auto-annotator:openapi:gen:all",
 		Group: groupRun,
 		Short: "Generate the API types for backend and frontend",
 	},
 	{
 		Path:  []string{"annotator", "openapi", "generate", "backend"},
-		Task:  "auto-annotator:openapi:generate:backend",
+		Task:  "auto-annotator:openapi:gen:backend",
 		Group: groupRun,
 		Short: "Generate the Go types from the OpenAPI spec",
 	},
 	{
 		Path:  []string{"annotator", "openapi", "generate", "frontend"},
-		Task:  "auto-annotator:openapi:generate:frontend",
+		Task:  "auto-annotator:openapi:gen:frontend",
 		Group: groupRun,
 		Short: "Generate the TypeScript types from the OpenAPI spec",
 	},

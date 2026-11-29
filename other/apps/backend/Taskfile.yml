@@ -87,7 +87,7 @@ tasks:
       - rm -rf bin
       - go clean -cache
 
-  backend:openapi:generate:
+  backend:openapi:gen:
     desc: Regenerate Go types from all context OpenAPI specs
     cmds:
       - cmd: pwsh -NoProfile -File scripts/gen-openapi.ps1
@@ -108,3 +108,8 @@ tasks:
         platforms: [windows]
       - cmd: bash scripts/validate-openapi.sh
         platforms: [linux, darwin]
+
+  # Deprecated aliases, kept one cycle.
+  backend:openapi:generate:
+    desc: "Deprecated - use backend:openapi:gen"
+    cmds: [{task: backend:openapi:gen}]

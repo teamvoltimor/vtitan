@@ -52,7 +52,7 @@ tasks:
       - task: robot:lint
       - task: backend:lint
       - task: simgen:lint
-      - task: frontend:lint
+      - task: web:lint
       - task: proto
         vars:
           ACTION: lint
@@ -73,7 +73,7 @@ tasks:
       - task: lint
 
   # BACKEND (Go telemetry server) moved to other/apps/backend/Taskfile.yml
-  # (backend:*, including backend:openapi:generate/validate) -- backend:install
+  # (backend:*, including backend:openapi:gen/validate) -- backend:install
   # calls `task: proto` below, resolved through the flattened global namespace.
 
   openapi:lint:
@@ -528,7 +528,7 @@ tasks:
 
   # WORKFLOWS (multi-step pipelines)
 
-  workflow:generate:
+  workflow:gen:
     desc: Full scenario generation pipeline (generate track → all scenarios)
     cmds:
       - task: gen:track
@@ -566,3 +566,8 @@ tasks:
   # PROVISIONING moved to the root Taskfile.yml (rpi:provision:zero, rpi:provision:pi5) —
   # this file used to duplicate it against a since-removed setup_pi_zero.sh create/provision
   # subcommand interface, a stale subnet, and the wrong account name.
+
+  # Deprecated aliases, kept one cycle.
+  workflow:generate:
+    desc: "Deprecated - use workflow:gen"
+    cmds: [{task: workflow:gen}]

@@ -200,7 +200,7 @@ var hailoSpec = []Command{
 		Group: groupCheck,
 		Short: "mypy over the toolchain",
 	},
-	{Path: []string{"hailo", "format"}, Task: "hailo:format", Group: groupCheck, Short: "Format the toolchain (ruff)"},
+	{Path: []string{"hailo", "format"}, Task: "hailo:fmt", Group: groupCheck, Short: "Format the toolchain (ruff)"},
 	{
 		Path:  []string{"hailo", "install"},
 		Task:  "hailo:env:setup",

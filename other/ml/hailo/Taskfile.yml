@@ -348,8 +348,8 @@ tasks:
 
 # Code Quality
 
-  hailo:format:
-    desc: "Format Python code with ruff (usage: task hailo:format [MODE=check|diff], default writes in place)"
+  hailo:fmt:
+    desc: "Format Python code with ruff (usage: task hailo:fmt [MODE=check|diff], default writes in place)"
     vars:
       MODE: '{{.MODE | default "write"}}'
     cmds:
@@ -384,7 +384,7 @@ tasks:
   hailo:check:
     desc: 'Format check + lint + typecheck + unit tests (no changes)'
     cmds:
-      - task: hailo:format
+      - task: hailo:fmt
         vars:
           MODE: check
       - task: hailo:lint
@@ -401,3 +401,8 @@ tasks:
       vars:
         - LEVEL
         - ARGS
+
+  # Deprecated aliases, kept one cycle.
+  hailo:format:
+    desc: "Deprecated - use hailo:fmt"
+    cmds: [{task: hailo:fmt}]

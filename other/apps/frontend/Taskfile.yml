@@ -1,49 +1,86 @@
 version: "3"
 
 tasks:
-  frontend:install:
+  web:install:
     desc: Install frontend dependencies (Node.js)
     cmds:
       - npm ci
 
-  frontend:dev:
+  web:dev:
     desc: "Run frontend dev server (Vite, http://localhost:5173) — DEMO=true for Demo Mode (mock telemetry, no backend required); append ?demo to the URL instead for an ad-hoc one-off"
     env:
       VITE_DEMO: '{{.DEMO | default "false"}}'
     cmds:
       - npm run dev
 
-  frontend:build:
+  web:build:
     desc: Type-check and build the frontend for production (tsc -b + vite build → dist/)
     cmds:
       - npm run build
 
-  frontend:preview:
+  web:preview:
     desc: Preview the production frontend build locally (vite preview)
     cmds:
       - npm run preview
 
-  frontend:typecheck:
+  web:typecheck:
     desc: Type-check the frontend without emitting (tsc -b)
     cmds:
       - npx tsc -b
 
-  frontend:lint:
+  web:lint:
     desc: Run ESLint on the frontend
     cmds:
       - npm run lint
 
-  frontend:api:generate:
+  web:api:gen:
     desc: Generate TypeScript API client from OpenAPI specs
     cmds:
       - npm run api:generate
 
-  frontend:docker:build:
+  web:docker:build:
     desc: Build frontend Docker image (multi-stage — Node builder → nginx static)
     cmds:
       - docker build -t vtitan-frontend .
 
-  frontend:docker:run:
+  web:docker:run:
     desc: Run frontend container serving on http://localhost:8080
     cmds:
       - docker run --rm -p 8080:8080 vtitan-frontend
+
+  # Deprecated aliases, kept one cycle.
+  frontend:api:generate:
+    desc: "Deprecated - use web:api:gen"
+    cmds: [{task: web:api:gen}]
+
+  frontend:docker:build:
+    desc: "Deprecated - use web:docker:build"
+    cmds: [{task: web:docker:build}]
+
+  frontend:docker:run:
+    desc: "Deprecated - use web:docker:run"
+    cmds: [{task: web:docker:run}]
+
+  frontend:build:
+    desc: "Deprecated - use web:build"
+    cmds: [{task: web:build}]
+
+  frontend:dev:
+    desc: "Deprecated - use web:dev"
+    cmds: [{task: web:dev}]
+
+  frontend:install:
+    desc: "Deprecated - use web:install"
+    cmds: [{task: web:install}]
+
+  frontend:lint:
+    desc: "Deprecated - use web:lint"
+    cmds: [{task: web:lint}]
+
+  frontend:preview:
+    desc: "Deprecated - use web:preview"
+    cmds: [{task: web:preview}]
+
+  frontend:typecheck:
+    desc: "Deprecated - use web:typecheck"
+    cmds: [{task: web:typecheck}]

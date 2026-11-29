@@ -10,57 +10,57 @@ package vtcli
 // then the quality gates (test, lint, typecheck, fmt), then setup and
 // maintenance (install, clean). A reader who knows one knows the others.
 
-// frontendSpec wraps the frontend:* tasks (other/apps/frontend/Taskfile.yml).
+// frontendSpec wraps the web:* tasks (other/apps/frontend/Taskfile.yml).
 var frontendSpec = []Command{
 	{
 		Path:  []string{"frontend", "dev"},
-		Task:  "frontend:dev",
+		Task:  "web:dev",
 		Group: groupRun,
 		Short: "Vite dev server on http://localhost:5173",
 		Heavy: true,
 	},
 	{
 		Path:  []string{"frontend", "build"},
-		Task:  "frontend:build",
+		Task:  "web:build",
 		Group: groupRun,
 		Short: "Type-check and build for production",
 	},
 	{
 		Path:  []string{"frontend", "preview"},
-		Task:  "frontend:preview",
+		Task:  "web:preview",
 		Group: groupRun,
 		Short: "Preview the production build locally",
 		Heavy: true,
 	},
 	{
 		Path:  []string{"frontend", "api"},
-		Task:  "frontend:api:generate",
+		Task:  "web:api:gen",
 		Group: groupRun,
 		Short: "Generate the TypeScript API client from the OpenAPI specs",
 	},
-	{Path: []string{"frontend", "lint"}, Task: "frontend:lint", Group: groupCheck, Short: "Lint the frontend (ESLint)"},
+	{Path: []string{"frontend", "lint"}, Task: "web:lint", Group: groupCheck, Short: "Lint the frontend (ESLint)"},
 	{
 		Path:  []string{"frontend", "typecheck"},
-		Task:  "frontend:typecheck",
+		Task:  "web:typecheck",
 		Group: groupCheck,
 		Short: "Type-check without emitting (tsc -b)",
 	},
 	{
 		Path:  []string{"frontend", "install"},
-		Task:  "frontend:install",
+		Task:  "web:install",
 		Group: groupSetup,
 		Short: "Install frontend dependencies (Node.js)",
 	},
 	{
 		Path:      []string{"frontend", "docker", "build"},
-		Task:      "frontend:docker:build",
+		Task:      "web:docker:build",
 		Group:     groupRun,
 		Short:     "Build the frontend Docker image",
 		Platforms: []Platform{platformLinux, platformWindows},
 	},
 	{
 		Path:      []string{"frontend", "docker", "run"},
-		Task:      "frontend:docker:run",
+		Task:      "web:docker:run",
 		Group:     groupRun,
 		Short:     "Serve the frontend container on http://localhost:8080",
 		Platforms: []Platform{platformLinux, platformWindows},
@@ -122,7 +122,7 @@ var backendSpec = []Command{
 	},
 	{
 		Path:     []string{"backend", "gen", "openapi"},
-		Task:     "backend:openapi:generate",
+		Task:     "backend:openapi:gen",
 		Group:    groupRun,
 		Short:    "Regenerate Go types from the context OpenAPI specs",
 		Variants: []Variant{{Flag: "validate", Task: "backend:openapi:validate", Usage: "check them instead"}},
@@ -199,7 +199,7 @@ var workflowSpec = []Command{
 	{Path: []string{"workflow", "dev"}, Task: "workflow:dev", Group: groupRun, Short: "install → lint → test"},
 	{
 		Path:  []string{"workflow", "generate"},
-		Task:  "workflow:generate",
+		Task:  "workflow:gen",
 		Group: groupRun,
 		Short: "Generate the track, then both challenges' scenarios",
 	},
