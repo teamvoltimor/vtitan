@@ -20,6 +20,8 @@ tinygo = "0.42.0"
 "go:google.golang.org/protobuf/cmd/protoc-gen-go" = "1.36.12"
 "go:google.golang.org/grpc/cmd/protoc-gen-go-grpc" = "1.6.2"
 "npm:@redocly/cli" = "2.41.2"
+# OpenAPI breaking-change gate (task openapi:breaking).
+"go:github.com/oasdiff/oasdiff" = "1.39.0"
 "go:github.com/dkorunic/betteralign/cmd/betteralign" = "0.16.1"
 "aqua:pressly/goose" = "3.27.2"
 

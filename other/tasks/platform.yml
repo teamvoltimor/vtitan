@@ -94,6 +94,27 @@ tasks:
     cmds:
       - redocly preview
 
+  openapi:breaking:
+    desc: >-
+      Fail on a breaking change to the aggregated OpenAPI spec (oasdiff) against the merge base with BASE
+      (default origin/master), unless CHANGELOG.md declares it under a "### ... breaking" heading in [Unreleased]
+    vars:
+      BASE: '{{.BASE | default "origin/master"}}'
+      SPEC: other/contracts/openapi/openapi.yaml
+      SPEC_DIR: other/contracts/openapi
+    cmds:
+      - |
+        set -eu
+        base=$(git merge-base HEAD '{{.BASE}}')
+        if ! git cat-file -e "$base:{{.SPEC}}" 2>/dev/null; then echo "{{.SPEC}} is new since $base; nothing to compare"; exit 0; fi
+        old=$(mktemp -d); trap 'rm -rf "$old"' EXIT
+        git archive "$base" '{{.SPEC_DIR}}' | tar -x -C "$old"
+        if oasdiff breaking "$old/{{.SPEC}}" '{{.SPEC}}' --fail-on ERR; then exit 0; fi
+        if awk '/^## \[Unreleased\]/{f=1;next} /^## /{f=0} f && tolower($0) ~ /^### .*breaking/{hit=1} END{exit !hit}' CHANGELOG.md; then
+          echo "breaking change declared under [Unreleased] in CHANGELOG.md; the next release must be a major one"; exit 0
+        fi
+        exit 1
+
   # PROTO (buf toolchain)
 
   proto:
