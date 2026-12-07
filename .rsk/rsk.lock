@@ -67,7 +67,7 @@ version = 1
 
 [[skills]]
   name = "rest-api-architect"
-  version = "1.2.2"
+  version = "1.2.4"
   source = "registry"
 
 [[skills]]
@@ -143,4 +143,9 @@ version = 1
 [[skills]]
   name = "blast-radius-reviewer"
   version = "1.0.0"
+  source = "registry"
+
+[[skills]]
+  name = "comment-hygiene"
+  version = "0.1.0"
   source = "registry"
