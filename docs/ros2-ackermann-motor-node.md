@@ -1,19 +1,19 @@
-ROS2 Ackermann motor node
+# ROS2 Ackermann motor node
 
 ROS2 lifecycle node for Ackermann motor control with selectable actuator backends.
 
 Run on: Raspberry Pi Zero (connected to Raspberry Pi 5 via network)
 
 Steering and drive are independent backends, chosen at runtime:
-    - Default: servo steering + L298N/BTS7960 drive H-bridge, each paired
-      with an independently-wired quadrature encoder
-      (``src.hardware.motors.encoder``) for closed-loop RPM control via
-      ``ClosedLoopDrive``. The encoder is a separate physical part from the
-      H-bridge, so it is wired the same way regardless of which H-bridge is
-      selected.
-    - Build HAT: one combined steering+drive object, reused for both sides.
-      Needs no external encoder -- its LEGO motors report their own
-      position/speed through the Build HAT protocol.
+- Default: servo steering + L298N/BTS7960 drive H-bridge, each paired
+  with an independently-wired quadrature encoder
+  (`src.hardware.motors.encoder`) for closed-loop RPM control via
+  `ClosedLoopDrive`. The encoder is a separate physical part from the
+  H-bridge, so it is wired the same way regardless of which H-bridge is
+  selected.
+- Build HAT: one combined steering+drive object, reused for both sides.
+  Needs no external encoder -- its LEGO motors report their own
+  position/speed through the Build HAT protocol.
 
 Hardware connects in on_configure() and command handling starts in
 on_activate(), matching the driver lifecycle pattern used by every hardware
@@ -44,8 +44,8 @@ Topics:
 Environment Variables:
     Note the DOUBLE underscore in the MOTOR_* names: they are nested
     pydantic-settings fields (Config.steering / Config.drive), so the
-    delimiter is ``__``. ``MOTOR_DRIVE_REVERSED`` (single) is silently
-    ignored; it must be ``MOTOR_DRIVE__REVERSED``.
+    delimiter is `__`. `MOTOR_DRIVE_REVERSED` (single) is silently
+    ignored; it must be `MOTOR_DRIVE__REVERSED`.
 
     STEERING_BACKEND: servo | build_hat (default: servo)
     DRIVE_BACKEND: l298n | bts7960 | build_hat (default: l298n)

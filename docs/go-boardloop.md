@@ -1,4 +1,4 @@
-# Package boardloop
+# boardloop
 
 Package boardloop is the actuation board's control loop for a
 microcontroller board (the Pico 2, adr:0098-pico-actuation-board-and-portable-cores):

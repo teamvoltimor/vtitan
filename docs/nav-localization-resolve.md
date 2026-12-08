@@ -1,4 +1,4 @@
-Localization: full-track re-solve
+# Localization: full-track re-solve
 
 Re-solve position over the whole track, with no prior at all.
 
@@ -10,7 +10,7 @@ wrong the estimate had become. Yaw is still taken as given -- it is
 corrected against the walls independently, upstream of this class. On a
 run the local search had lost, this recovered a pose with a large drop
 in residual and none of its beams off-track; see
-``adr:0084-localizer-divergence-and-relocalization``.
+`adr:0084-localizer-divergence-and-relocalization`.
 
 The speed guard is deliberately bypassed, and stays bypassed. It bounds
 motion between consecutive estimates, and this is not motion -- it is
@@ -18,23 +18,23 @@ the correction of an estimate already known to be wrong, so the distance
 it covers carries no information about how fast the robot went.
 
 A LONG jump is nevertheless held for confirmation. The width-spread gate
-above tests ``max - min`` of the four believed widths, which is not the
+above tests `max - min` of the four believed widths, which is not the
 same question as "is this model symmetric". MEASURED on
 run_20260915_160804, an Open round already carrying that gate: the
 BELIEVED widths were 0.600 / 0.600 / 1.000 / 1.000, a spread of 0.400
 that passes easily while the model is EXACTLY mirror-symmetric about
 both axes, so every pose has twins that explain the scan as well as it
 does. (0.63 / 0.955 / 0.958 are that round's TRUE spans measured off
-``/scan``; an earlier version of this comment cited them as the belief,
+`/scan`; an earlier version of this comment cited them as the belief,
 which was wrong.) The estimate teleported 2.06 m across the mat in
 1.26 s, its corridor label flipped east to west, the cost fell 0.0316 to
 0.0100 so the accept ratio was happy, and the planner then replanned 26
 waypoints backwards and swept 213 degrees of yaw in 4.8 s inside an
 8 x 26 cm box -- the U-turn the operator saw, on a round that scored 6.
 
-So a winner further than ``relocalize_confirm_dist_m`` from the prior is
+So a winner further than `relocalize_confirm_dist_m` from the prior is
 held, not taken, and is trusted only if a LATER global search lands
-within ``jump_confirm_tolerance_m`` of it.
+within `jump_confirm_tolerance_m` of it.
 
 WHAT THIS GUARD ACTUALLY IS, measured rather than intended. It was built
 on the local speed guard's reasoning -- "a real correction reconverges
@@ -45,7 +45,7 @@ pairs and the twin on 80-95% of its own. BOTH reconverge; on the next
 scan this guard would take the twin. What makes it work is the cadence.
 The streak restarts below, so the second search is >= 15 scans later, and
 by then the winner has MOVED WITH THE ROBOT (median 0.309 m against the
-robot's own 0.335 m) while ``jump_confirm_tolerance_m`` carries no motion
+robot's own 0.335 m) while `jump_confirm_tolerance_m` carries no motion
 compensation. At its real cadence this is a STATIONARITY test, and the
 160804 twin episode lasts 3 scans while the car moved 0.3 m, so it is
 refused. Do not "fix" the tolerance by compensating for motion: that
@@ -67,7 +67,7 @@ to a pre-stall scan, and one DEGREE of yaw is enough to flip the winner
 between twins 2.0 m apart at costs 6% apart. The real lever is pairing a
 scan with the yaw that belongs to it.
 
-Returns ``None`` when the global winner does not fit MATERIALLY better
+Returns `None` when the global winner does not fit MATERIALLY better
 than the local one, which is the case that matters most: a cost above
 the threshold does not always mean the estimate is lost, it can equally
 mean the WALL MODEL is wrong -- and during blind operation, while the
@@ -75,7 +75,7 @@ corridor widths are still being estimated, it usually does. A global
 search against a wrong model finds the best explanation of a track that
 is not there, and jumping to it destroys a pose that was fine. On the
 balanced-128 Open sweep, dropping this check turned one clean case into
-a reverse-run; see ``adr:0084-localizer-divergence-and-relocalization``.
+a reverse-run; see `adr:0084-localizer-divergence-and-relocalization`.
 A wrong model raises the floor for every candidate, so the global winner
 cannot beat the local one by much -- which is exactly the signal this
 test reads.

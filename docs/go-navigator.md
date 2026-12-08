@@ -1,4 +1,4 @@
-# Package navigator
+# navigator
 
 Package navigator is the composition root of the navigation stack: the Go
 port of src/python/src/navigation/core_navigator/navigator.py
