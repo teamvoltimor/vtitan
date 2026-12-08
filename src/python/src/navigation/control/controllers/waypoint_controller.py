@@ -226,7 +226,19 @@ class WaypointController:
     ) -> float:
         """Select lookahead distance from off-path distance and upcoming turn.
 
-        See docs/nav-waypoint-lookahead.md for the full description.
+        Args:
+            crosstrack_error: Perpendicular distance from the planned path (metres)
+            turn_ahead_rad: Heading change the planned path makes within the
+                preview distance (see ``track_geometry.path_turn_ahead``).
+                Defaults to 0.0, i.e. "no corner known", which preserves the
+                pure crosstrack behaviour for callers that cannot supply it.
+            sign_ahead: Whether a routed (not-yet-passed) sign sits within
+                activation distance of the chassis. Defaults to ``False``,
+                preserving prior behaviour for callers that cannot supply it
+                (e.g. Open Challenge, which never has a sign router).
+
+        Returns:
+            Lookahead distance in meters
         """
         demand = max(
             self._demand(crosstrack_error, self.effective_transition),
