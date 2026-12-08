@@ -17,7 +17,7 @@ version = 1
 
 [[skills]]
   name = "docker-architect"
-  version = "1.5.0"
+  version = "1.6.0"
   source = "registry"
 
 [[skills]]
@@ -27,7 +27,7 @@ version = 1
 
 [[skills]]
   name = "go-architect"
-  version = "1.20.3"
+  version = "1.23.1"
   source = "registry"
 
 [[skills]]
@@ -62,7 +62,7 @@ version = 1
 
 [[skills]]
   name = "repo-tooling-architect"
-  version = "1.6.4"
+  version = "1.8.2"
   source = "registry"
 
 [[skills]]
@@ -97,7 +97,7 @@ version = 1
 
 [[skills]]
   name = "docs-architect"
-  version = "1.2.2"
+  version = "1.2.3"
   source = "registry"
 
 [[skills]]
@@ -107,7 +107,7 @@ version = 1
 
 [[skills]]
   name = "rsk-guide"
-  version = "0.5.4"
+  version = "0.5.6"
   source = "registry"
 
 [[skills]]
@@ -147,5 +147,5 @@ version = 1
 
 [[skills]]
   name = "comment-hygiene"
-  version = "0.1.0"
+  version = "0.1.2"
   source = "registry"
