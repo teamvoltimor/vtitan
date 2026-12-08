@@ -377,3 +377,6 @@ jobs:
           exit-code: "1"
           severity: HIGH,CRITICAL
           ignore-unfixed: true
+
+      - name: comment hygiene
+        run: python3 scripts/comment-hygiene.py --root . --tracked-only --baseline .rsk/comment-baseline.txt --fail-on severe

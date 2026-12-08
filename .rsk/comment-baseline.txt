@@ -86,6 +86,7 @@ ae9e8fc15d63bd24	py	docstring	200-210	392	./other/ml/hailo/src/image.py
 d8425e34c4984745	py	docstring	20-35	899	./other/ml/hailo/src/registry.py
 3715547764051cde	py	docstring	116-126	235	./other/ml/hailo/src/registry.py
 349c2394492cb02c	py	docstring	2-24	900	./other/scripts/sync-readme-mermaid.py
+7be41349d80038a7	py	docstring	2-12	408	./scripts/comment-hygiene.py
 20b37476df3a2222	go	run	1-9	573	./src/go/cmd/capture-node/main.go
 7543868e2481e01a	go	run	3-17	809	./src/go/cmd/motor-node/main.go
 b81d2dfde166b520	go	run	177-186	615	./src/go/cmd/motor-node/main.go

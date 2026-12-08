@@ -280,3 +280,8 @@ tasks:
     cmds:
       - task: ci:secrets
       - act workflow_dispatch -W .github/workflows/ci.yml --action-offline-mode --pull=false --secret-file .secrets --env-file /dev/null
+
+  comment:check:
+    desc: Fail on new long comments (baseline in .rsk/comment-baseline.txt)
+    cmds:
+      - python3 scripts/comment-hygiene.py --root . --tracked-only --baseline .rsk/comment-baseline.txt --fail-on severe
