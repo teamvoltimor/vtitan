@@ -1,5 +1,5 @@
 version = 1
-tools = ["claude-code", "opencode"]
+tools = ["claude-code", "opencode", "antigravity"]
 pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo-tooling-architect", "adhd-mode", "test-designer", "comment-hygiene"]
 
 [skills]
@@ -21,9 +21,11 @@ pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo
   hexagonal-architecture = "*"
   hugo-architect = "*"
   improve-codebase-architecture = "*"
+  mockup-architect = "*"
   performance-reviewer = "*"
   protobuf-architect = "*"
   python-architect = "*"
+  react-architect = "*"
   repo-tooling-architect = "*"
   rest-api-architect = "*"
   ros2-architect = "*"
@@ -32,4 +34,7 @@ pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo
   tdd = "*"
   test-designer = "*"
   token-economy = "*"
+  ui-ux-architect = "*"
   unslop = "*"
+  web-app-planner = "*"
+  web-app-reviewer = "*"
