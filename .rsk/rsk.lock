@@ -17,7 +17,7 @@ version = 1
 
 [[skills]]
   name = "docker-architect"
-  version = "1.6.0"
+  version = "1.7.0"
   source = "registry"
 
 [[skills]]
@@ -27,7 +27,7 @@ version = 1
 
 [[skills]]
   name = "go-architect"
-  version = "1.23.1"
+  version = "1.24.0"
   source = "registry"
 
 [[skills]]
@@ -57,12 +57,12 @@ version = 1
 
 [[skills]]
   name = "python-architect"
-  version = "1.5.1"
+  version = "1.6.0"
   source = "registry"
 
 [[skills]]
   name = "repo-tooling-architect"
-  version = "1.10.0"
+  version = "1.11.0"
   source = "registry"
 
 [[skills]]
@@ -127,7 +127,7 @@ version = 1
 
 [[skills]]
   name = "test-designer"
-  version = "1.1.1"
+  version = "1.3.0"
   source = "registry"
 
 [[skills]]
@@ -147,12 +147,12 @@ version = 1
 
 [[skills]]
   name = "comment-hygiene"
-  version = "0.1.2"
+  version = "0.3.3"
   source = "registry"
 
 [[skills]]
   name = "web-app-reviewer"
-  version = "1.0.0"
+  version = "1.2.0"
   source = "registry"
 
 [[skills]]
@@ -162,12 +162,12 @@ version = 1
 
 [[skills]]
   name = "ui-ux-architect"
-  version = "1.2.0"
+  version = "1.4.0"
   source = "registry"
 
 [[skills]]
   name = "mockup-architect"
-  version = "1.1.0"
+  version = "1.2.0"
   source = "registry"
 
 [[skills]]
