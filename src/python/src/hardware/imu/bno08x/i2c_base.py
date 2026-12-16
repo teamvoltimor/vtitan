@@ -79,12 +79,12 @@ class BNO08xI2CDriver(ABC_Driver):
             self.logger.warning("IMU not connected, cannot read accelerometer")
             return AccelerometerReading(0.0, 0.0, 0.0)
 
-        accel = self.imu.acceleration
+        x, y, z = self.imu.acceleration
         self.logger.debug(
             "Accelerometer read",
-            extra={DETAILS_KEY: {"x": accel[0], "y": accel[1], "z": accel[2]}},
+            extra={DETAILS_KEY: {"x": x, "y": y, "z": z}},
         )
-        return AccelerometerReading(x=accel[0], y=accel[1], z=accel[2])
+        return AccelerometerReading(x=x, y=y, z=z)
 
     @override
     def get_gyroscope(self) -> GyroscopeReading:
@@ -93,12 +93,12 @@ class BNO08xI2CDriver(ABC_Driver):
             self.logger.warning("IMU not connected, cannot read gyroscope")
             return GyroscopeReading(0.0, 0.0, 0.0)
 
-        gyro = self.imu.gyro
+        x, y, z = self.imu.gyro
         self.logger.debug(
             "Gyroscope read",
-            extra={DETAILS_KEY: {"x": gyro[0], "y": gyro[1], "z": gyro[2]}},
+            extra={DETAILS_KEY: {"x": x, "y": y, "z": z}},
         )
-        return GyroscopeReading(x=gyro[0], y=gyro[1], z=gyro[2])
+        return GyroscopeReading(x=x, y=y, z=z)
 
     @override
     def get_magnetometer(self) -> MagnetometerReading:
@@ -107,12 +107,12 @@ class BNO08xI2CDriver(ABC_Driver):
             self.logger.warning("IMU not connected, cannot read magnetometer")
             return MagnetometerReading(0.0, 0.0, 0.0)
 
-        mag = self.imu.magnetic
+        x, y, z = self.imu.magnetic
         self.logger.debug(
             "Magnetometer read",
-            extra={DETAILS_KEY: {"x": mag[0], "y": mag[1], "z": mag[2]}},
+            extra={DETAILS_KEY: {"x": x, "y": y, "z": z}},
         )
-        return MagnetometerReading(x=mag[0], y=mag[1], z=mag[2])
+        return MagnetometerReading(x=x, y=y, z=z)
 
     @override
     def get_quaternion(self) -> QuaternionReading:
@@ -139,12 +139,12 @@ class BNO08xI2CDriver(ABC_Driver):
             self.logger.warning("IMU not connected, cannot read Euler angles")
             return EulerReading(0.0, 0.0, 0.0)
 
-        euler = self.imu.euler
+        pitch, roll, yaw = self.imu.euler
         self.logger.debug(
             "Euler read",
-            extra={DETAILS_KEY: {"pitch": euler[0], "roll": euler[1], "yaw": euler[2]}},
+            extra={DETAILS_KEY: {"pitch": pitch, "roll": roll, "yaw": yaw}},
         )
-        return EulerReading(pitch=euler[0], roll=euler[1], yaw=euler[2])
+        return EulerReading(pitch=pitch, roll=roll, yaw=yaw)
 
     @override
     def get_linear_acceleration(self) -> LinearAccelerometerReading:
@@ -153,12 +153,12 @@ class BNO08xI2CDriver(ABC_Driver):
             self.logger.warning("IMU not connected, cannot read linear acceleration")
             return AccelerometerReading(0.0, 0.0, 0.0)
 
-        linear = self.imu.linear_acceleration
+        x, y, z = self.imu.linear_acceleration
         self.logger.debug(
             "Linear accel read",
-            extra={DETAILS_KEY: {"x": linear[0], "y": linear[1], "z": linear[2]}},
+            extra={DETAILS_KEY: {"x": x, "y": y, "z": z}},
         )
-        return AccelerometerReading(x=linear[0], y=linear[1], z=linear[2])
+        return AccelerometerReading(x=x, y=y, z=z)
 
     @override
     def get_all_data(self) -> Data:
