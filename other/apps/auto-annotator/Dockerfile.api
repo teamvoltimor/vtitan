@@ -1,6 +1,6 @@
 # Build stage – compile the frontend and embed it in the Go API.
 # The API and the SPA share one image, one process and one origin.
-FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS frontend
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS frontend
 WORKDIR /build
 RUN corepack enable
 # The workspace file holds the allowBuilds approval for esbuild's postinstall script.
@@ -41,7 +41,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # reverting. Root cause not pinned down (a distroless VFS/locking gap, not
 # a permissions issue, since it reproduces as root too); revisit if a fixed
 # driver version resolves it upstream.
-FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+FROM alpine:3.25.1@sha256:d9cf96350ec9866cddd85dd2e5aabdde338cd3171de5cac73f2d3f02f3eb21e6
 
 RUN addgroup -g 10001 apiuser && adduser -D -u 10001 -G apiuser apiuser \
     && apk add --no-cache ca-certificates

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # One image for the telemetry app: the Go backend embeds and serves the built frontend.
-FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS web
+FROM node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS web
 WORKDIR /src/frontend
 RUN corepack enable pnpm
 # pnpm-workspace.yaml holds the allowBuilds approval for esbuild's postinstall script.
@@ -24,7 +24,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=linux go build -o /out/server ./cmd/server
 
-FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+FROM alpine:3.25.1@sha256:d9cf96350ec9866cddd85dd2e5aabdde338cd3171de5cac73f2d3f02f3eb21e6
 RUN apk add --no-cache ca-certificates \
  && addgroup -g 10001 app && adduser -D -u 10001 -G app app \
  && mkdir -p /data && chown app:app /data
