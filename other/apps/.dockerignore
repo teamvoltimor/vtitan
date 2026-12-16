@@ -1,0 +1,13 @@
+# Context for other/apps/backend/Dockerfile: frontend + backend only.
+.git/
+**/node_modules/
+**/dist/
+**/.env
+**/.env.*
+**/*.exe
+**/__pycache__/
+**/.venv/
+auto-annotator/
+gazebo/
+hugo-docs/
+landing/

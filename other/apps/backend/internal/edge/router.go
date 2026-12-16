@@ -22,6 +22,7 @@ import (
 	"github.com/teamvoltimor/vtitan/apps/backend/internal/api/vision"
 	"github.com/teamvoltimor/vtitan/apps/backend/internal/config"
 	"github.com/teamvoltimor/vtitan/apps/backend/internal/problem"
+	"github.com/teamvoltimor/vtitan/apps/backend/internal/webui"
 )
 
 // marshaler serializes proto messages to snake_case JSON for the frontend.
@@ -80,6 +81,7 @@ func NewRouter(svcs Services, cfg *config.Config) *gin.Engine {
 	simulation.NewHandler(svcs.Simulation).RegisterRoutes(apiV1)
 	vision.NewHandler(svcs.Vision).RegisterRoutes(apiV1)
 
+	r.NoRoute(webui.Handler())
 	return r
 }
 

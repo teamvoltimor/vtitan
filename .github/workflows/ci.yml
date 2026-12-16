@@ -344,15 +344,12 @@ jobs:
           - image: auto-annotator-api
             context: other/apps/auto-annotator
             dockerfile: other/apps/auto-annotator/Dockerfile.api
-          - image: auto-annotator-frontend
-            context: other/apps/auto-annotator
-            dockerfile: other/apps/auto-annotator/Dockerfile.frontend
           - image: auto-annotator-ml-service
             context: other/apps/auto-annotator
             dockerfile: other/apps/auto-annotator/Dockerfile.ml-service
-          - image: platform-frontend
-            context: other/apps/frontend
-            dockerfile: other/apps/frontend/Dockerfile
+          - image: platform-app
+            context: other/apps
+            dockerfile: other/apps/backend/Dockerfile
     steps:
       - uses: actions/checkout@v4
 

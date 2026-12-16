@@ -5,6 +5,7 @@ import (
 
 	"github.com/teamvoltimor/vtitan/auto-annotator/api/internal/http/handlers/routes"
 	"github.com/teamvoltimor/vtitan/auto-annotator/api/internal/http/middleware"
+	"github.com/teamvoltimor/vtitan/auto-annotator/api/internal/webui"
 )
 
 // Router builds the Gin engine with middleware and all routes wired to their
@@ -28,5 +29,6 @@ func (a *App) Router() *gin.Engine {
 	a.compute.RegisterRoutes(v1)
 	a.system.RegisterRoutes(v1)
 
+	r.NoRoute(webui.Handler())
 	return r
 }

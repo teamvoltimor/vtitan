@@ -335,7 +335,7 @@ tasks:
       GRPC_PORT: '{{.GRPC_PORT}}'
 
   auto-annotator:docker:up:
-    desc: "Start all services with docker compose (ml-service + api + frontend). Usage: task auto-annotator:docker:up [DETACHED=true]"
+    desc: "Start all services with docker compose (ml-service + api, which serves the embedded frontend). Usage: task auto-annotator:docker:up [DETACHED=true]"
     vars:
       DETACHED_FLAG: '{{if eq .DETACHED "true"}}-d {{end}}'
     cmds:
@@ -351,7 +351,7 @@ tasks:
       - docker compose down
 
   auto-annotator:docker:logs:
-    desc: "Follow docker compose logs (usage: task auto-annotator:docker:logs [SERVICE=api|ml-service|frontend], default all services)"
+    desc: "Follow docker compose logs (usage: task auto-annotator:docker:logs [SERVICE=api|ml-service], default all services)"
     vars:
       SERVICE: '{{.SERVICE | default ""}}'
     cmds:
@@ -374,7 +374,7 @@ tasks:
       - task: auto-annotator:dev:serve
 
   auto-annotator:dev:docker:
-    desc: "Start full Docker stack (ml-service + api + frontend). Usage: task auto-annotator:dev:docker [DETACHED=true]"
+    desc: "Start full Docker stack (ml-service + api serving the embedded frontend). Usage: task auto-annotator:dev:docker [DETACHED=true]"
     cmds:
       - task: auto-annotator:docker:up
         vars:

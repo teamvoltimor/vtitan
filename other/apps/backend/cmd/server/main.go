@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/bufbuild/protovalidate-go"
+	"buf.build/go/protovalidate"
 	"github.com/ralvarezdev/grpckit"
 	"google.golang.org/protobuf/proto"
 

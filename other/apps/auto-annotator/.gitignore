@@ -224,3 +224,8 @@ docs/internal/
 
 # Go build output
 api/bin/
+
+# Embedded webui placeholder (dist is built into the image and ignored otherwise)
+!api/internal/webui/dist/
+api/internal/webui/dist/*
+!api/internal/webui/dist/.gitkeep

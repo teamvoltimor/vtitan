@@ -280,3 +280,11 @@ schemes/flowcharts/common/svg-editorial/
 
 # Skills installed by rsk (symlinks into the rsk cache; rsk.lock pins them)
 .agents/skills/
+
+# Embedded webui placeholder (dist is built into the image and ignored otherwise)
+!other/apps/auto-annotator/api/internal/webui/dist/
+other/apps/auto-annotator/api/internal/webui/dist/*
+!other/apps/auto-annotator/api/internal/webui/dist/.gitkeep
+!other/apps/backend/internal/webui/dist/
+other/apps/backend/internal/webui/dist/*
+!other/apps/backend/internal/webui/dist/.gitkeep

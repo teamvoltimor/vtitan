@@ -39,12 +39,12 @@ tasks:
       - npm run api:generate
 
   web:docker:build:
-    desc: Build frontend Docker image (multi-stage — Node builder → nginx static)
+    desc: Build the app Docker image (Go backend serves the embedded frontend)
     cmds:
-      - docker build -t vtitan-frontend .
+      - docker build -f ../backend/Dockerfile -t vtitan-frontend ..
 
   web:docker:run:
-    desc: Run frontend container serving on http://localhost:8080
+    desc: Run app container serving UI + API on http://localhost:8080
     cmds:
       - docker run --rm -p 8080:8080 vtitan-frontend
 

@@ -89,7 +89,7 @@ All commands are available via `task <name>` (see `Taskfile.yml`):
 | `docker:build:ml-service` | Build ML service image |
 | `docker:up` | Start all services via docker-compose - `DETACHED=true` to run in background |
 | `docker:down` | Stop services |
-| `docker:logs` | Follow logs - `SERVICE=api\|ml-service\|frontend` to filter to one service |
+| `docker:logs` | Follow logs - `SERVICE=api\|ml-service` to filter to one service |
 
 ### Full Stack
 
@@ -112,7 +112,7 @@ All commands are available via `task <name>` (see `Taskfile.yml`):
 |---|---|---|
 | `API_PORT` | `8000` | Go API HTTP port |
 | `GRPC_PORT` | `50051` | gRPC compute port |
-| `FRONTEND_PORT` | `80` | Frontend (Docker) port |
+| `FRONTEND_PORT` | `80` | Published port of the API (which also serves the embedded SPA) |
 
 ## Project Structure
 
@@ -133,6 +133,5 @@ auto-annotator/
 ├── Taskfile.yml         # All tasks (`task <name>`)
 ├── Dockerfile.api
 ├── Dockerfile.ml-service
-├── Dockerfile.frontend
 └── docker-compose.yml
 ```

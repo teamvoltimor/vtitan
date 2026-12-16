@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bufbuild/protovalidate-go"
+	"buf.build/go/protovalidate"
 	"github.com/coder/websocket"
 	"github.com/ralvarezdev/grpckit"
 	"google.golang.org/grpc"
