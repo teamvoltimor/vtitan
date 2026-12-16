@@ -106,7 +106,7 @@ export function SidebarNav({
                 },
               }}
             >
-              <Stack direction="row" spacing={1.25} alignItems="center">
+              <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
                 <Box
                   sx={{
                     color: 'inherit',
@@ -153,7 +153,10 @@ export function SidebarNav({
       </Stack>
 
       <Box sx={{ mt: 'auto', px: 1.5, pt: 2 }}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 1 }}>
+        <Stack
+          direction="row"
+          sx={{ px: 1, alignItems: 'center', justifyContent: 'space-between' }}
+        >
           <Typography
             variant="caption"
             sx={{

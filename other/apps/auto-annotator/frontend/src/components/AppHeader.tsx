@@ -23,7 +23,7 @@ export function AppHeader({ onToggleTheme }: { onToggleTheme: () => void }) {
         WebkitBackdropFilter: 'blur(14px)',
       }}
     >
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ flex: 1 }}>
+      <Stack direction="row" spacing={1} sx={{ flex: 1, alignItems: 'center' }}>
         <Box
           component="img"
           src="/voltimor-logo-rounded-square.webp"

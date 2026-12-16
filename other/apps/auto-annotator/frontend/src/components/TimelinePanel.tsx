@@ -21,7 +21,7 @@ const TimelinePanel = ({ events }: { events: TimelineEvent[] }) => {
         flex: 1,
       }}
     >
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           Recent actions
         </Typography>

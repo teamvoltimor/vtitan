@@ -36,7 +36,7 @@ export function ZoomControl({
   const zoomLabel = useMemo(() => `${Math.round(zoom * 100)}%`, [zoom]);
 
   return (
-    <Stack gap={2} direction={{ xs: 'column', sm: 'row' }} alignItems="center">
+    <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 2, alignItems: 'center' }}>
       <Stack spacing={0.5} sx={{ flex: 1 }}>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           Zoom{' '}
@@ -102,7 +102,7 @@ export function AnnotationToolbar({
   const classLabel = activeClass ?? classes[0] ?? 'No class';
 
   return (
-    <Stack direction={{ xs: 'column', md: 'row' }} gap={1.5} flexWrap="wrap">
+    <Stack direction={{ xs: 'column', md: 'row' }} sx={{ gap: 1.5, flexWrap: 'wrap' }}>
       <FormControl sx={{ minWidth: 160 }} size="small">
         <InputLabel>Point type</InputLabel>
         <Select
@@ -155,7 +155,7 @@ export function AnnotationToolbar({
         >
           {classes.map((cls) => (
             <MenuItem key={cls} value={cls}>
-              <Stack direction="row" spacing={1} alignItems="center">
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                 <Box
                   sx={{
                     width: 8,

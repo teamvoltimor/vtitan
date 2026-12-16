@@ -3,7 +3,7 @@ import { Stack, Typography } from '@mui/material';
 
 export function GalleryEmptyState() {
   return (
-    <Stack flex={1} alignItems="center" justifyContent="center" spacing={1} py={6}>
+    <Stack spacing={1} sx={{ flex: 1, alignItems: 'center', justifyContent: 'center', py: 6 }}>
       <FolderOpenOutlinedIcon sx={{ fontSize: 36, color: 'text.disabled' }} />
       <Typography variant="body2" sx={{ color: 'text.disabled', fontWeight: 500 }}>
         No images yet

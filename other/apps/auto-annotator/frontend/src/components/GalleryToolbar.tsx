@@ -23,11 +23,10 @@ export function GalleryToolbar({
     <Card variant="outlined" sx={{ p: 2 }}>
       <Stack
         direction={{ xs: 'column', md: 'row' }}
-        alignItems="center"
-        justifyContent="space-between"
         spacing={2}
+        sx={{ alignItems: 'center', justifyContent: 'space-between' }}
       >
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Button variant="outlined" size="small" onClick={onRefresh} startIcon={<ImageIcon />}>
             Refresh
           </Button>
@@ -53,7 +52,7 @@ export function GalleryToolbar({
             </Button>
           )}
         </Stack>
-        <Stack direction="row" spacing={0.5} alignItems="center">
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
           <Button
             startIcon={<ViewListIcon />}
             variant={viewMode === 'List' ? 'contained' : 'text'}

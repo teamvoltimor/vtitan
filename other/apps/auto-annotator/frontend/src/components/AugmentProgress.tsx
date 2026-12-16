@@ -1,4 +1,4 @@
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import { Card, LinearProgress, Stack, Typography } from '@mui/material';
 
 export function AugmentProgress({
@@ -21,8 +21,8 @@ export function AugmentProgress({
   return (
     <Card variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={1}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Typography variant="subtitle2" fontWeight={600}>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
             {finished ? 'Done' : 'Progress'}
           </Typography>
           {finished && <CheckCircleOutlineIcon sx={{ color: 'success.main', fontSize: 18 }} />}

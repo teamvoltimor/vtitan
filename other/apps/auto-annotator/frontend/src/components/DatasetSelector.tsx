@@ -30,11 +30,11 @@ export function DatasetSelector({
 
   return (
     <Stack spacing={1.5}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="subtitle2" fontWeight={600}>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           Dataset — select groups
         </Typography>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Typography variant="caption" color="text.disabled">
             {groups.length} groups · {selectedIds.size} selected · {totalImages} images
           </Typography>
@@ -48,7 +48,7 @@ export function DatasetSelector({
       </Stack>
 
       {groups.length === 0 ? (
-        <Stack alignItems="center" py={6} spacing={1}>
+        <Stack spacing={1} sx={{ alignItems: 'center', py: 6 }}>
           <FolderOpenOutlinedIcon sx={{ fontSize: 36, color: 'text.disabled' }} />
           <Typography variant="body2" color="text.disabled">
             No annotated image groups. Annotate and augment images first.
@@ -92,8 +92,8 @@ export function DatasetSelector({
                     flexShrink: 0,
                   }}
                 />
-                <Stack flex={1} minWidth={0}>
-                  <Typography variant="body2" fontWeight={500} noWrap>
+                <Stack sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
                     {g.label}
                   </Typography>
                   <Typography variant="caption" color="text.disabled">

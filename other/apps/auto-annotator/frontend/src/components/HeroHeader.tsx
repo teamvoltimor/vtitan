@@ -21,10 +21,12 @@ const HeroHeader = ({ onLaunchAnnotate }: HeroHeaderProps) => {
     <Box sx={{ mb: 5 }}>
       <Stack
         direction={{ xs: 'column', md: 'row' }}
-        alignItems={{ xs: 'flex-start', md: 'flex-end' }}
-        justifyContent="space-between"
-        gap={2}
-        mb={3}
+        sx={{
+          alignItems: { xs: 'flex-start', md: 'flex-end' },
+          justifyContent: 'space-between',
+          gap: 2,
+          mb: 3,
+        }}
       >
         <Stack spacing={1.25}>
           {/* Badge-style overline */}

@@ -92,7 +92,7 @@ export function GalleryList({
                 <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
                   {item.label}
                 </Typography>
-                <Stack direction="row" alignItems="center" spacing={0.75}>
+                <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
                   <Box
                     sx={{
                       width: 6,
@@ -116,7 +116,7 @@ export function GalleryList({
         })}
       </Stack>
       {totalPages > 1 && (
-        <Stack alignItems="center" pt={1}>
+        <Stack sx={{ alignItems: 'center', pt: 1 }}>
           <Pagination
             count={totalPages}
             page={currentPage + 1}

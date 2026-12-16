@@ -125,10 +125,12 @@ export const makeTheme = (mode: PaletteMode) => {
               transform: 'scale(0.97)',
             },
           },
-          containedPrimary: {
-            backgroundColor: tokens.accent,
-            color: '#ffffff',
-            '&:hover': { backgroundColor: tokens.accentHover, boxShadow: 'none' },
+          contained: {
+            '&.MuiButton-colorPrimary': {
+              backgroundColor: tokens.accent,
+              color: '#ffffff',
+              '&:hover': { backgroundColor: tokens.accentHover, boxShadow: 'none' },
+            },
           },
           outlined: {
             borderColor: tokens.border,

@@ -21,7 +21,7 @@ const AnnotateInsights = () => {
 
         <Divider />
 
-        <Stack direction="row" spacing={3} flexWrap="wrap">
+        <Stack direction="row" spacing={3} sx={{ flexWrap: 'wrap' }}>
           {detailRows.map((row) => (
             <Stack key={row.label} spacing={0.25}>
               <Typography variant="caption" color="text.secondary">
@@ -48,9 +48,8 @@ const AnnotateInsights = () => {
           <Stack
             direction="row"
             spacing={0.75}
-            flexWrap="wrap"
             useFlexGap
-            sx={{ maxHeight: 72, overflowY: 'auto' }}
+            sx={{ maxHeight: 72, overflowY: 'auto', flexWrap: 'wrap' }}
           >
             {classes.map((cls) => (
               <Box

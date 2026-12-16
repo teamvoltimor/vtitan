@@ -17,13 +17,13 @@ export function AugmentConfig({
   return (
     <Card variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={2}>
-        <Typography variant="subtitle2" fontWeight={600}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           Augmentation settings
         </Typography>
         <Stack spacing={1}>
-          <Stack direction="row" justifyContent="space-between">
+          <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
             <Typography variant="body2">Augmentations per image</Typography>
-            <Typography variant="body2" fontWeight={600}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {numAugmentations}
             </Typography>
           </Stack>
@@ -40,7 +40,7 @@ export function AugmentConfig({
             Transforms: random brightness/contrast, horizontal flip, shift/scale/rotate, random crop
           </Typography>
         </Stack>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Button
             variant="contained"
             startIcon={<AutoFixHighIcon />}

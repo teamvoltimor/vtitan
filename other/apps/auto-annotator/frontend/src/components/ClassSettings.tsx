@@ -24,7 +24,7 @@ export function ClassSettings({
 
         <Stack spacing={1}>
           {classes.map((cls) => (
-            <Stack key={cls} direction="row" alignItems="center" spacing={1.5}>
+            <Stack key={cls} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
               <Box
                 component="input"
                 type="color"
@@ -49,7 +49,7 @@ export function ClassSettings({
           ))}
         </Stack>
 
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Box
             component="input"
             type="color"

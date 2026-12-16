@@ -29,7 +29,7 @@ export function SelectableImageList({
 }) {
   if (items.length === 0) {
     return (
-      <Stack alignItems="center" py={6} spacing={1}>
+      <Stack spacing={1} sx={{ alignItems: 'center', py: 6 }}>
         <FolderOpenOutlinedIcon sx={{ fontSize: 36, color: 'text.disabled' }} />
         <Typography variant="body2" color="text.disabled">
           No annotated images. Annotate images first.
@@ -40,11 +40,11 @@ export function SelectableImageList({
 
   return (
     <Stack spacing={1.5}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="subtitle2" fontWeight={600}>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           Annotated images
         </Typography>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           {totalLabel && (
             <Typography variant="caption" color="text.disabled">
               {totalLabel}
@@ -96,8 +96,8 @@ export function SelectableImageList({
                   flexShrink: 0,
                 }}
               />
-              <Stack flex={1} minWidth={0}>
-                <Typography variant="body2" fontWeight={500} noWrap>
+              <Stack sx={{ flex: 1, minWidth: 0 }}>
+                <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
                   {item.label}
                 </Typography>
                 <Typography variant="caption" color="text.disabled">

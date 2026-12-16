@@ -33,15 +33,15 @@ export function TrainingConfig({
   return (
     <Card variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={2}>
-        <Typography variant="subtitle2" fontWeight={600}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           Training configuration
         </Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} flexWrap="wrap">
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ flexWrap: 'wrap' }}>
           <Stack spacing={0.5} sx={{ minWidth: 140 }}>
             <Typography variant="caption" color="text.disabled">
               Model
             </Typography>
-            <Stack direction="row" spacing={0.5} flexWrap="wrap">
+            <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap' }}>
               {YOLO_MODELS.map((m) => (
                 <Chip
                   key={m}
@@ -63,7 +63,7 @@ export function TrainingConfig({
             disabled={running}
             size="small"
             sx={{ width: 100 }}
-            inputProps={{ min: 1, max: 1000 }}
+            slotProps={{ htmlInput: { min: 1, max: 1000 } }}
           />
           <TextField
             label="Batch"
@@ -73,7 +73,7 @@ export function TrainingConfig({
             disabled={running}
             size="small"
             sx={{ width: 100 }}
-            inputProps={{ min: 1 }}
+            slotProps={{ htmlInput: { min: 1 } }}
           />
           <TextField
             label="Image size"
@@ -83,10 +83,10 @@ export function TrainingConfig({
             disabled={running}
             size="small"
             sx={{ width: 110 }}
-            inputProps={{ min: 32, step: 32 }}
+            slotProps={{ htmlInput: { min: 32, step: 32 } }}
           />
         </Stack>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Button
             variant="contained"
             startIcon={<ModelTrainingIcon />}

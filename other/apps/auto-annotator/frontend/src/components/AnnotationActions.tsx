@@ -46,7 +46,7 @@ export function AnnotationActions({
   const isPending = segmentationStatus === 'pending';
 
   return (
-    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
       <Button variant="outlined" size="small" onClick={onAutoAnnotate}>
         Auto annotate
       </Button>

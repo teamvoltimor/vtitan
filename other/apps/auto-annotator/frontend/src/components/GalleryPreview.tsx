@@ -9,7 +9,7 @@ export function GalleryPreview({
 }) {
   return (
     <Card variant="outlined" sx={{ p: 2 }}>
-      <Stack direction="row" alignItems="center" spacing={2} mb={1.5}>
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1.5 }}>
         <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           Preview
         </Typography>

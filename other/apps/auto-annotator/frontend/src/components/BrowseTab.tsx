@@ -51,7 +51,7 @@ const BrowseTab = () => {
 
       <Card variant="outlined" sx={{ flex: 1, px: 2, py: 2 }}>
         <Stack spacing={2} sx={{ height: '100%' }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
+          <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
               Gallery
             </Typography>

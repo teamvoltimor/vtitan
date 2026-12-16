@@ -14,7 +14,7 @@ export function SectionCard({
     <Card variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={2}>
         {title && (
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
+          <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
               {title}
             </Typography>

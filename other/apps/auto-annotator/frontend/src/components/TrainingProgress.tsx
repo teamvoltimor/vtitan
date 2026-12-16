@@ -1,4 +1,4 @@
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import { Box, Card, Divider, LinearProgress, Stack, Typography } from '@mui/material';
 
 export function TrainingProgress({
@@ -27,8 +27,8 @@ export function TrainingProgress({
   return (
     <Card variant="outlined" sx={{ p: 2 }}>
       <Stack spacing={1.5}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Typography variant="subtitle2" fontWeight={600}>
+        <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
             {finished ? 'Training complete' : 'Training'}
           </Typography>
           {finished && <CheckCircleOutlineIcon sx={{ color: 'success.main', fontSize: 18 }} />}
@@ -46,7 +46,7 @@ export function TrainingProgress({
             <Typography variant="caption" color="text.disabled">
               box loss
             </Typography>
-            <Typography variant="body2" fontWeight={600}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {boxLoss.toFixed(4)}
             </Typography>
           </Stack>
@@ -54,7 +54,7 @@ export function TrainingProgress({
             <Typography variant="caption" color="text.disabled">
               cls loss
             </Typography>
-            <Typography variant="body2" fontWeight={600}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {clsLoss.toFixed(4)}
             </Typography>
           </Stack>
@@ -62,7 +62,7 @@ export function TrainingProgress({
             <Typography variant="caption" color="text.disabled">
               mAP50
             </Typography>
-            <Typography variant="body2" fontWeight={600}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {map50.toFixed(4)}
             </Typography>
           </Stack>

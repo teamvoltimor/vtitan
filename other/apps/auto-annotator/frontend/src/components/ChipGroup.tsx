@@ -18,7 +18,7 @@ export function ChipGroup<T extends string>({
           {label}
         </Typography>
       )}
-      <Stack direction="row" spacing={0.5} flexWrap="wrap">
+      <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap' }}>
         {options.map((option) => (
           <Chip
             key={option}

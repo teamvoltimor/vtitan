@@ -31,11 +31,14 @@ export function StatusBar({
   return (
     <Stack
       direction={{ xs: 'column', sm: 'row' }}
-      alignItems={{ sm: 'center' }}
       spacing={2}
       useFlexGap
-      flexWrap="wrap"
-      sx={{ borderTop: (t) => `1px solid ${t.palette.divider}`, pt: 1.5 }}
+      sx={{
+        borderTop: (t) => `1px solid ${t.palette.divider}`,
+        pt: 1.5,
+        alignItems: { sm: 'center' },
+        flexWrap: 'wrap',
+      }}
     >
       <Typography
         variant="caption"
@@ -52,7 +55,7 @@ export function StatusBar({
 
       <Stack direction="row" spacing={3} sx={{ flexShrink: 0 }}>
         {statsRows.map(({ key, label }) => (
-          <Stack key={key} direction="row" alignItems="baseline" spacing={0.75}>
+          <Stack key={key} direction="row" spacing={0.75} sx={{ alignItems: 'baseline' }}>
             <Typography variant="caption" color="text.disabled">
               {label}
             </Typography>
@@ -70,7 +73,7 @@ export function StatusBar({
         ))}
       </Stack>
 
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ flexShrink: 0 }}>
+      <Stack direction="row" spacing={1} sx={{ flexShrink: 0, alignItems: 'center' }}>
         <Chip
           label={`SAM · ${segmentationStatus}`}
           size="small"

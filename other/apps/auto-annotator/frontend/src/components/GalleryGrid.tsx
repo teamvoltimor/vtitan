@@ -29,7 +29,7 @@ export function GalleryGrid({
 }) {
   return (
     <Stack spacing={2}>
-      <Stack direction="row" flexWrap="wrap" gap={1.5}>
+      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1.5 }}>
         {items.map((item) => (
           <Box
             key={item.id}
@@ -70,11 +70,11 @@ export function GalleryGrid({
                 annotations={item.annotations ?? []}
                 borderRadius="6px 6px 0 0"
               />
-              <Stack px={1.5} py={1} spacing={0.25}>
+              <Stack spacing={0.25} sx={{ px: 1.5, py: 1 }}>
                 <Typography variant="body2" sx={{ fontWeight: 500 }} noWrap>
                   {item.label}
                 </Typography>
-                <Stack direction="row" alignItems="center" spacing={0.75}>
+                <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
                   <Box
                     sx={{
                       width: 6,
@@ -95,7 +95,7 @@ export function GalleryGrid({
         ))}
       </Stack>
       {totalPages > 1 && (
-        <Stack alignItems="center" pt={1}>
+        <Stack sx={{ alignItems: 'center', pt: 1 }}>
           <Pagination
             count={totalPages}
             page={currentPage + 1}

@@ -43,7 +43,7 @@ export function ModelSettings({
         <Typography variant="body2" color="text.secondary">
           {modelStatus}
         </Typography>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <Switch defaultChecked />
           <Typography variant="body2" color="text.secondary">
             Auto-load on startup
