@@ -58,7 +58,7 @@ class GoOutput:
 GO_JSONSCHEMA_VERSION = "v0.24.1"
 
 
-# --- pure helpers ----------------------------------------------------------
+# pure helpers
 
 
 def pascal(text: str) -> str:
@@ -283,7 +283,7 @@ def go_package(relative_dir: Path) -> str:
     return name if name[:1].isalpha() else f"pkg_{name}"
 
 
-# --- tool ------------------------------------------------------------------
+# tool
 
 
 class ConfigTool:

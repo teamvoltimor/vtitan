@@ -288,7 +288,7 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
     recorded: list[RecordedStats] = []
     bags: list[Path] = [Path(bag_dir) for bag_dir in args.bag_dirs]
 
-    # ---------------- recorded half ----------------
+    # recorded half
     from scripts.common.bag_io import load_nav_debug_rows  # noqa: PLC0415 - ROS import kept local
 
     for b in bags:
@@ -408,7 +408,7 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
     if args.no_replay:
         return 0
 
-    # ---------------- replayed half ----------------
+    # replayed half
     arms = {
         f"slot={pinned_slot} (SHIPPED)": tuning,
         f"slot={not pinned_slot} (control)": tuning_with_overrides(

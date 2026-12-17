@@ -566,7 +566,7 @@ def main() -> int:
         print_table(prows, ph)
         print()
 
-    # ---- 1. Per-pass cells: does the SLOT (corner-adjacent vs mid-straight) matter?
+    # 1. Per-pass cells: does the SLOT (corner-adjacent vs mid-straight) matter?
     print("== PASS-LEVEL: slot x line x direction  (is a corner-adjacent pillar worse?)")
     g: dict[tuple, list[Rec]] = {}
     for r in study:
@@ -620,7 +620,7 @@ def main() -> int:
     )
     print()
 
-    # ---- 2. The pair matrix.
+    # 2. The pair matrix.
     pairs = _chain(study, want_same=False)
     same = _chain(study, want_same=True)
     followers = {id(b) for _, b in pairs}
@@ -856,7 +856,7 @@ def main() -> int:
     )
     print()
 
-    # ---- 3. The four named cells.
+    # 3. The four named cells.
     print("== THE OPERATOR'S FOUR NAMED CELLS")
     named = [
         ("green->red CW, one INNER one OUTER", "clockwise", "green", "red", True),
@@ -891,7 +891,7 @@ def main() -> int:
     print_table(rows, HEAD)
     print()
 
-    # ---- 4. Where is it decided: detect / commit / track.
+    # 4. Where is it decided: detect / commit / track.
     print("== FAILURE LOCUS: detect (range), commit (side at commit), track (had room and missed)")
     loc_rows = []
     for label, sel in (
@@ -944,7 +944,7 @@ def main() -> int:
     print_table(tr, ["outcome", "n", "asked p50 m", "achieved p50 m", "delta p50 m"])
     print()
 
-    # ---- 5. The geometric discriminator.
+    # 5. The geometric discriminator.
     print("== GEOMETRIC DISCRIMINATOR: what the corner crossing demands vs what the chassis has")
     gd: dict[str, list[tuple[Rec, Rec]]] = {}
     for a, b in pairs:

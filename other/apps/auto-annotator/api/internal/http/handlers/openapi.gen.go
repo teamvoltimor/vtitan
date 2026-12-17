@@ -523,7 +523,7 @@ func (siw *ServerInterfaceWrapper) GetAnnotations(c *gin.Context) {
 	var err error
 	_ = err
 
-	// ------------- Path parameter "id" -------------
+	// Path parameter "id"
 	var id int64
 
 	err = runtime.BindStyledParameterWithOptions("simple", "id", c.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64"})
@@ -691,7 +691,7 @@ func (siw *ServerInterfaceWrapper) ServeImage(c *gin.Context) {
 	var err error
 	_ = err
 
-	// ------------- Path parameter "id" -------------
+	// Path parameter "id"
 	var id int64
 
 	err = runtime.BindStyledParameterWithOptions("simple", "id", c.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64"})
@@ -716,7 +716,7 @@ func (siw *ServerInterfaceWrapper) ServeThumbnail(c *gin.Context) {
 	var err error
 	_ = err
 
-	// ------------- Path parameter "id" -------------
+	// Path parameter "id"
 	var id int64
 
 	err = runtime.BindStyledParameterWithOptions("simple", "id", c.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64"})

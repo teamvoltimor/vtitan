@@ -197,7 +197,6 @@ vision_detect_r50_m = 1.1
 vision_detect_falloff_m = 0.15
 
 
-# ---------------------------------------------------------------------------
 # SENSOR ERROR BUDGET, on by default since 2026-09-14
 #
 # Until then every value here was effectively 0.0: `ScenarioSimulator` did
@@ -220,7 +219,6 @@ sensor_imu_drift_rad_per_s = 0.000145
 sensor_gyro_scale_error = 0.005
 sensor_imu_noise_rad = 0.005
 
-# ---------------------------------------------------------------------------
 # CAMERA REALISM, on by default since 2026-09-14
 #
 # The emulator emitted from the CURRENT tick's true state, i.e. with ZERO lag,
@@ -340,7 +338,6 @@ vision_color_flip_rate = 0.051
 # defect in the measurement, while the selection bias is a limit of it.
 vision_bearing_scatter_rad = 0.116
 
-# ---------------------------------------------------------------------------
 # CONTACT PHYSICS
 #
 # ON by default since 2026-09-14. A blocked translation now slides along the

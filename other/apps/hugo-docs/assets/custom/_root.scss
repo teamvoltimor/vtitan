@@ -1,6 +1,4 @@
-// ============================================================================
 // vTitan Docs — Linear/OpenCode Developer Theme
-// ============================================================================
 
 :root {
     color: var(--body-font-color);
@@ -65,9 +63,7 @@ html.dark .book-toc-content,
  * - Border radius capped at 12px: tighter, precision-first aesthetic.
  */
 
-// ============================================================================
 // TOC Scroll Spy Styles (Simplified)
-// ============================================================================
 .book-toc nav a.active {
     color: var(--color-link);
     font-weight: var(--font-bold);
@@ -77,9 +73,7 @@ html.dark .book-toc-content,
     scroll-behavior: smooth;
 }
 
-// ============================================================================
 // Back-to-Top Button (Minimal)
-// ============================================================================
 #back-to-top {
     display: none;
     position: fixed;
@@ -111,9 +105,7 @@ html.dark .book-toc-content,
     }
 }
 
-// ============================================================================
 // Toast Notification (Minimal)
-// ============================================================================
 #toast-container {
     position: fixed;
     bottom: var(--space-lg);
@@ -143,9 +135,7 @@ html.dark .book-toc-content,
     border-left: 3px solid var(--color-accent-danger);
 }
 
-// ============================================================================
 // Minimal Micro-interactions
-// ============================================================================
 
 // Button focus
 button,
@@ -220,10 +210,8 @@ select:focus {
 }
 
 // Tabs Component Styles
-// ============================================================================
 
 // Accordion/Expandable Sections Styles
-// ============================================================================
 details {
     margin: var(--space-xl) 0;
     border: 1px solid var(--color-border);
@@ -319,9 +307,7 @@ details .markdown-inner {
 
 // Code Copy Button Styles (defined later - see line ~1473)
 
-// ============================================================================
 // Light Theme Variables — Zinc + Violet (Linear-inspired)
-// ============================================================================
 
 :root {
     // === CORE COLORS ===
@@ -467,9 +453,7 @@ details .markdown-inner {
     --sidebar-shadow: none;
 }
 
-// ============================================================================
 // Dark Theme — Zinc-950 + Indigo (Linear near-black)
-// ============================================================================
 
 html.dark,
 html[data-theme="dark"],
@@ -551,4 +535,3 @@ body.dark,
     --body-background-layer: var(--body-background);
 }
 
-// ============================================================================

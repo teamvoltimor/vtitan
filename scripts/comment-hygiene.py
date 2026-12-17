@@ -151,7 +151,7 @@ def is_directive(text: str) -> bool:
     return bool(DIRECTIVE.match(t) or DIRECTIVE.match(t.lstrip("/#*").strip()))
 
 
-# --------------------------------------------------------------------- Go
+# Go
 
 def scan_go(text: str):
     """Yield (kind, start_line, end_line, content) for Go comments."""
@@ -254,7 +254,7 @@ def _emit_run(run):
         yield ("line", start, end, body)
 
 
-# ----------------------------------------------------------------- Python
+# Python
 
 SIG_SKIP = {tokenize.NL, tokenize.ENCODING}
 
@@ -339,7 +339,7 @@ def _strip_py_string(text: str) -> str:
     return body.strip()
 
 
-# ---------------------------------------------------------------- helpers
+# helpers
 
 def iter_files(roots, excludes, tracked_only: bool):
     seen = set()

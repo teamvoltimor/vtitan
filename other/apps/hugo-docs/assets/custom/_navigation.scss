@@ -1,5 +1,4 @@
 // 8. SIDEBAR & NAVIGATION
-// ============================================================================
 
 // Global Scrollbar Styles
 * {
@@ -59,9 +58,7 @@
     }
 }
 
-// ============================================================================
 // Minimalist Sidebar Navigation
-// ============================================================================
 
 .book-menu {
     background-color: var(--sidebar-bg);
@@ -130,9 +127,7 @@ html:not(.dark):not([data-theme="dark"]) .book-toc-content {
     background-color: var(--sidebar-bg);
 }
 
-// ============================================================================
 // Minimalist TOC (Table of Contents)
-// ============================================================================
 
 .book-toc {
     font-size: var(--text-xs);
@@ -171,9 +166,7 @@ html:not(.dark):not([data-theme="dark"]) .book-toc-content {
     }
 }
 
-// ============================================================================
 // Theme Switcher with rotate on hover
-// ============================================================================
 
 .theme-toggle {
     display: flex;
@@ -203,4 +196,3 @@ html:not(.dark):not([data-theme="dark"]) .book-toc-content {
     }
 }
 
-// ============================================================================

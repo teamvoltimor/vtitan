@@ -247,7 +247,7 @@ def main() -> int:
             print("  no /ackermann_cmd -- nothing measurable in this bag")
             continue
 
-        # ---- CANDIDATE: steering_position (published in degrees) ----
+        # CANDIDATE: steering_position (published in degrees)
         steer_fb = streams.steer_pos_deg
         if steer_fb:
             scan = _lag_scan(streams.cmd_steer_rad, steer_fb, args.max_lag)
@@ -271,7 +271,7 @@ def main() -> int:
         else:
             print("  [CANDIDATE] /motor/steering_position ABSENT from this bag")
 
-        # ---- CONTROL: drive_speed, encoder-derived, must NOT look like an echo ----
+        # CONTROL: drive_speed, encoder-derived, must NOT look like an echo
         speed_fb = streams.drive_speed_mps()
         if speed_fb:
             scan = _lag_scan(streams.cmd_speed_mps, speed_fb, args.max_lag)

@@ -152,7 +152,7 @@ class SlotSignMap:
         the lap, so those get a fresh slot instead. See
         ``adr:0058-sign-discovery-range-and-barrier-belief``."""
 
-    # ---------------------------------------------------------------- ingest
+    # ingest
 
     def observe(self, observations: list[TrafficSignObservation] | None, robot_pos: Waypoint) -> None:
         """Fold one frame of world-coordinate observations into the cell evidence."""
@@ -199,7 +199,7 @@ class SlotSignMap:
         evidence.hits += 1
         evidence.votes[obs.color] += obs.confidence
 
-    # ------------------------------------------------------------ assignment
+    # assignment
 
     def _reassign(self) -> None:
         """Recompute the top-two-per-section assignment and apply it to the slots.
@@ -378,7 +378,7 @@ class SlotSignMap:
         slot.colour = self._cells[slot.cell].colour
         slot.hits = self._cells[slot.cell].hits
 
-    # ---------------------------------------------------------------- output
+    # output
 
     def newly_confirmed(self) -> list[SignSlot]:
         """Slots created since the last call. The caller assigns their index."""
@@ -390,7 +390,7 @@ class SlotSignMap:
         """Every slot the router already holds, for in-place refinement."""
         return [s for s in self._slots if s.published_index is not None]
 
-    # ------------------------------------------------------ router feedback
+    # router feedback
 
     def set_committed(self, index: int | None) -> None:
         """Freeze the slot the router is committed to, and thaw the rest.

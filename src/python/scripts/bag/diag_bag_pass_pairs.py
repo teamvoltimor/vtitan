@@ -202,12 +202,12 @@ def main() -> int:
     print(f"   direction mix (passes): {dict(Counter(r.direction for r in recs))}")
     print()
 
-    # ---- CONTROL 0: reproduce diag_bag_pass_side's own pooled tally.
+    # CONTROL 0: reproduce diag_bag_pass_side's own pooled tally.
     print("== CONTROL: pooled three-way verdict over every pass (must match diag_bag_pass_side)")
     print_table([_rate_row("all passes", recs)], HEAD)
     print()
 
-    # ---- Build consecutive pairs, per run, in first-commitment order.
+    # Build consecutive pairs, per run, in first-commitment order.
     by_run: dict[str, list[Rec]] = {}
     for r in recs:
         by_run.setdefault(r.run, []).append(r)
@@ -294,7 +294,7 @@ def main() -> int:
     _fisher("cross-corner follower vs clean control", [b for _, b in pairs], clean)
     print()
 
-    # ---- The pair table.
+    # The pair table.
     print("== VERDICT OF B, BY (A colour -> B colour, direction, A line -> B line)")
     rows = []
     groups: dict[tuple, list[Rec]] = {}
@@ -366,7 +366,7 @@ def main() -> int:
         _fisher(label, sel, ctrl)
     print()
 
-    # ---- Geometry of the reposition, printed for every pair group so the
+    # Geometry of the reposition, printed for every pair group so the
     # feasibility question can be answered without a second run.
     print("== REPOSITION GEOMETRY for cross-corner followers")
     print("   'cross needed' = how far B's commit put the chassis on the WRONG side (negative commit_lateral)")

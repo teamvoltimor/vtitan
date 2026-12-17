@@ -390,7 +390,7 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
                    " ".join(f"{c}:{n}" for c, n in per_corr.most_common())])
     print_table(zt, ["zone", "episodes", "share", "by corridor"])
 
-    # ---------------- the core deliverable ----------------
+    # the core deliverable
     usable = [e for e in all_eps if e.d_align is not None and e.nose != 0]
     print(f"\n== SIGN AGREEMENT   usable {len(usable)} of {len(all_eps)} episodes")
     print("   usable = a committed sign AND a router aim point AND a non-zero nose-swing side")
@@ -513,7 +513,7 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
                        f"{fmean(deltas):+.3f}" if deltas else "-"])
     print_table(kt, ["kind", "zone", "usable", "steer agrees", "mean dA"])
 
-    # ---------------- the control ----------------
+    # the control
     print("\n== CONTROL: episodes with NO committed sign")
     nocmt = [e for e in all_eps if not e.committed_windowed]
     print(f"  {len(nocmt)} of {len(all_eps)} episodes ({100 * len(nocmt) / len(all_eps):.0f}%) fired with no sign committed")

@@ -1,5 +1,4 @@
 // CODE BLOCKS & SYNTAX HIGHLIGHTING
-// ============================================================================
 
 // Chroma Syntax Highlighting - Light Theme (zinc + developer palette)
 :root {
@@ -36,7 +35,6 @@ html[data-theme="dark"] {
     --chroma-literal: #a5d6ff;
 }
 
-// ============================================================================
 
 // Inline code
 .book-article code:not(pre code) {
@@ -169,9 +167,7 @@ div.highlight {
     }
 }
 
-// ============================================================================
 // CODE COPY BUTTON
-// ============================================================================
 
 .code-copy-button {
     position: absolute;
@@ -274,9 +270,7 @@ div.highlight[data-lang]::before ~ pre .code-copy-button {
     }
 }
 
-// ============================================================================
 // CHROMA SYNTAX HIGHLIGHTING CLASSES
-// ============================================================================
 
 .chroma {
     color: var(--chroma-color);
@@ -508,4 +502,3 @@ div.highlight[data-lang]::before ~ pre .code-copy-button {
     }
 }
 
-// ============================================================================

@@ -582,7 +582,7 @@ def _replay(run, rows, frames, scans, tuning, latency, stamped, accept_r, min_ev
             mtick += 1
             st.map_ticks += 1
 
-        # ---- BASELINE: the shipped map, ingesting inside deform_waypoint.
+        # BASELINE: the shipped map, ingesting inside deform_waypoint.
         base_deformed = base.deform_waypoint(
             (d.steer_target_x, d.steer_target_y), (d.pose_x, d.pose_y), d.pose_yaw, d.current_corridor, obs
         )
@@ -609,7 +609,7 @@ def _replay(run, rows, frames, scans, tuning, latency, stamped, accept_r, min_ev
             st.base_ticks_over_max += 1
         _record_pass(base_store, base, d, base_deformed, base.direction)
 
-        # ---- ARMS: one shared evidence accumulator, several publication policies.
+        # ARMS: one shared evidence accumulator, several publication policies.
         smap.observe(
             [o for o in obs if o.confidence >= min_conf and o.color in (SignColor.RED, SignColor.GREEN)],
             max_range,
@@ -641,7 +641,7 @@ def _replay(run, rows, frames, scans, tuning, latency, stamped, accept_r, min_ev
         arm.finish(last_rel)
         st.arms[arm.label] = arm.st
 
-    # ---- COVERAGE, against the REFERENCE arm (the one already measured).
+    # COVERAGE, against the REFERENCE arm (the one already measured).
     ref = arms[0]
     ever = ref.ever_cells
     assigned_now = {c for cells in smap.ranked().values() for c in cells[:max_per_section]}

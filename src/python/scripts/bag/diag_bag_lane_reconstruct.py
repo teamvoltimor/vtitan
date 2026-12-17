@@ -180,12 +180,12 @@ def _reconstruct(p: Pillar, direction: Direction, params: SignLaneParams, base: 
         else (TrackDimensions.CORNER_MAX + TrackDimensions.MAX_COORD) / 2.0
     )
 
-    # --- what the clamp allows at all -------------------------------------
+    # what the clamp allows at all
     unclamped = sign_lat + want * params.lateral_offset
     clamped = clamp_lateral(unclamped, p.corridor)
     analytic = (clamped - sign_lat) * want
 
-    # --- re-run the shipped transform on the shipped inputs ----------------
+    # re-run the shipped transform on the shipped inputs
     specs = [(SignSpec(x=e[1], y=e[2], color=SignColor(e[0])), e[3]) for e in p.lane_specs]
     laned = apply_sign_lanes(base, specs, params, direction)
 
@@ -202,7 +202,7 @@ def _reconstruct(p: Pillar, direction: Direction, params: SignLaneParams, base: 
     corridor_vals = [lat(laned[i].x, laned[i].y) for i in indices]
     n_moved = sum(1 for i in indices if laned[i] != base[i])
 
-    # --- what the robot actually chased ------------------------------------
+    # what the robot actually chased
     approach_first = committed[0]
     closest = min(committed, key=lambda t: t.rng)
     approach = [t for t in p.ticks if approach_first.rel <= t.rel <= closest.rel and t.steer_x is not None]

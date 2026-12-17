@@ -163,7 +163,7 @@ def _price(p, direction, rows_trail, scans, scan_times, tuning, margin, trail_le
     # sign, which is what the navigator itself holds on that tick.
     road = first.rng
 
-    # -- the shipped reverse gate, re-evaluated at this exact instant --------
+    # the shipped reverse gate, re-evaluated at this exact instant
     window = [t for t in rows_trail if t[0] <= first.rel][-trail_len:]
     trail_m = None
     if window:

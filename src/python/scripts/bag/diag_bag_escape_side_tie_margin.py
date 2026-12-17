@@ -246,7 +246,7 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
     print(f"   scan-to-latch lag: p50={lags[len(lags) // 2] * 1000:.0f} ms"
           f"  p90={lags[int(0.9 * len(lags))] * 1000:.0f} ms")
 
-    # ---------------- fidelity control ----------------
+    # fidelity control
     print("\n== FIDELITY CONTROL: does the reconstruction reproduce the recorded side?")
     ft = []
     for arm, key in (("raw", "raw_pred"), ("cmt-mask", "cmt_pred")):
@@ -260,7 +260,7 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
     print("      Read the distributions below through whichever arm scores higher, and")
     print("      treat the shortfall from 100% as the offline reconstruction's error bar.")
 
-    # ---------------- is the Direction fallback reachable? ----------------
+    # is the Direction fallback reachable?
     ties = sum(1 for r in rows if r["raw_tie"])
     blind = sum(1 for r in rows if r["raw_blind"])
     print("\n== DOES THE `Direction` FALLBACK EVER RUN?")
@@ -271,7 +271,7 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
     print("   <- both are the only paths to the Direction fallback. Near zero means the")
     print("      docstring's four paragraphs describe a branch that does not execute.")
 
-    # ---------------- the margin distributions ----------------
+    # the margin distributions
     for arm, key in (("raw", "raw_margin"), ("cmt-mask", "cmt_margin")):
         usable = [r for r in kt if r[key] is not None and r["wanted"] != 0 and r["steer"] != 0]
         if not usable:
@@ -291,7 +291,7 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
                        f"{fmean(oppose):.3f}" if oppose else "-"])
         print_table(mt, ["zone", "group", "n", "p10 / p25 / p50 / p75 / p90", "mean"])
 
-        # ---------------- the sensitivity table ----------------
+        # the sensitivity table
         print(f"\n   SENSITIVITY: episodes falling INSIDE a tie band  [{arm}]")
         print("   Split by zone as well as pooled: the corner is where agreement is worst,")
         print("   so a band that only worked pooled would be answering the wrong question.")

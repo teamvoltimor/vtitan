@@ -4,9 +4,7 @@
 # Last updated: 2026-06-05
 # Documentation: https://docs.astral.sh/ruff/
 
-# ============================================================================
 # Basic Configuration
-# ============================================================================
 target-version = "py314"
 line-length = 120
 indent-width = 4
@@ -18,9 +16,7 @@ show-fixes = true
 # Cache
 cache-dir = ".ruff_cache"
 
-# ============================================================================
 # File Selection
-# ============================================================================
 # Files to include
 include = ["*.py", "*.pyi", "**/pyproject.toml"]
 
@@ -80,9 +76,7 @@ exclude = [
     "*.pyi",
 ]
 
-# ============================================================================
 # Linting Rules
-# ============================================================================
 [lint]
 # Rule categories to enable
 select = [
@@ -296,9 +290,7 @@ unfixable = [
 # Allow unused variables when underscore-prefixed
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 
-# ============================================================================
 # Per-file Rule Ignores
-# ============================================================================
 [lint.per-file-ignores]
 # Accuracy evaluators. These are report-emitting CLIs whose product *is* the
 # table on stdout, so print() is the output channel rather than logging that
@@ -363,9 +355,7 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
     "INP001",
 ]
 
-# ============================================================================
 # Rule-specific Configuration
-# ============================================================================
 
 # isort configuration
 [lint.isort]
@@ -449,9 +439,7 @@ ban-relative-imports = "all"
 strict = false
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
-# ============================================================================
 # Formatting Configuration
-# ============================================================================
 [format]
 # Formatting style
 quote-style = "double"
@@ -466,9 +454,7 @@ docstring-code-line-length = "dynamic"
 # Preview features (opt-in to new formatting)
 preview = false
 
-# ============================================================================
 # Usage Examples
-# ============================================================================
 # Lint entire project:
 #   ruff check .
 #
