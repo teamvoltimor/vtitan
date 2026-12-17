@@ -174,3 +174,8 @@ version = 1
   name = "react-architect"
   version = "1.3.0"
   source = "registry"
+
+[[skills]]
+  name = "notebook-source-writer"
+  version = "1.0.0"
+  source = "registry"

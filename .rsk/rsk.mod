@@ -22,6 +22,7 @@ pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo
   hugo-architect = "*"
   improve-codebase-architecture = "*"
   mockup-architect = "*"
+  notebook-source-writer = "*"
   performance-reviewer = "*"
   protobuf-architect = "*"
   python-architect = "*"
