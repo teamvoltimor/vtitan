@@ -107,7 +107,7 @@ def main() -> int:
     range_scale = tuning.sign_discovery.range_scale
     conf = args.conf if args.conf is not None else tuning.sign_router.min_confidence
 
-    # --- what the deployed HEF produced, from the bag ---
+    # what the deployed HEF produced, from the bag
     hef_ranges: list[float] = []
     hef_per_frame: list[int] = []
     reader = open_reader(args.run_dir)
@@ -122,7 +122,7 @@ def main() -> int:
             if h > 0:
                 hef_ranges.append(_decode_range(h, range_scale))
 
-    # --- what the tracked ONNX produces on the same frames ---
+    # what the tracked ONNX produces on the same frames
     video = args.run_dir / "video.mp4"
     net = cv2.dnn.readNetFromONNX(str(args.model))
     cap = cv2.VideoCapture(str(video))

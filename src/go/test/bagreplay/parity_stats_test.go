@@ -300,7 +300,7 @@ func (s *parityStats) reportPerception(t *testing.T) {
 	}
 }
 
-// --- token/enum mapping helpers ---
+// token/enum mapping helpers
 
 func riskFromToken(s string) controllers.RiskLevel {
 	switch s {

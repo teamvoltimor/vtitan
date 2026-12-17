@@ -465,7 +465,7 @@ components:
             $ref: '#/components/schemas/Problem'
 
   schemas:
-    # --- Errors ---
+    # Errors
     FieldError:
       type: object
       required: [field, message]
@@ -500,7 +500,7 @@ components:
             $ref: '#/components/schemas/FieldError'
           description: Per-field validation failures (400/422 responses only).
 
-    # --- System ---
+    # System
     LivenessResponse:
       type: object
       required: [status]
@@ -522,7 +522,7 @@ components:
         databaseAccessible:
           type: boolean
 
-    # --- Geometry ---
+    # Geometry
     Point:
       type: object
       required: [x, y]
@@ -560,7 +560,7 @@ components:
           minItems: 1
           description: Polygon vertices
 
-    # --- Gallery ---
+    # Gallery
     GalleryStats:
       type: object
       required: [pending, done, skipped, total, pct]
@@ -645,7 +645,7 @@ components:
           type: integer
           format: int64
 
-    # --- Image ---
+    # Image
     DeleteImagesRequest:
       type: object
       required: [imageIds]
@@ -659,7 +659,7 @@ components:
           x-oapi-codegen-extra-tags:
             binding: "required"
 
-    # --- Class ---
+    # Class
     ClassItem:
       type: object
       required: [id, name, color]
@@ -687,7 +687,7 @@ components:
           x-oapi-codegen-extra-tags:
             binding: "required"
 
-    # --- Model ---
+    # Model
     ModelItem:
       type: object
       required: [id, label, modelType, available, active, supportsText]
@@ -705,7 +705,7 @@ components:
         supportsText:
           type: boolean
 
-    # --- Segmentation ---
+    # Segmentation
     SegmentationPoint:
       type: object
       required: [pointType, className, x, y]
@@ -757,7 +757,7 @@ components:
           items:
             $ref: '#/components/schemas/Shape'
 
-    # --- Annotation Save ---
+    # Annotation Save
     SaveAnnotationsRequest:
       type: object
       required: [exportFormat, shapes, imageId]
@@ -790,7 +790,7 @@ components:
           x-oapi-codegen-extra-tags:
             binding: "required"
 
-    # --- Jobs ---
+    # Jobs
     JobStatusResponse:
       type: object
       required: [running, message]
