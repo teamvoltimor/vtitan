@@ -177,5 +177,5 @@ version = 1
 
 [[skills]]
   name = "notebook-source-writer"
-  version = "1.0.0"
+  version = "1.1.0"
   source = "registry"
