@@ -664,52 +664,19 @@ class CollisionAvoidanceController:
     ) -> float:
         """Steering sign that swings the nose toward the clearer side in reverse.
 
-        Ackermann reverse flips the yaw response relative to forward travel
-        (``yaw_rate = (v/L)*tan(steer)`` with ``v < 0``), so a positive steering
-        command swings the nose toward the robot's RIGHT while reversing, and a
-        negative command swings it left. A fixed sign therefore swings the nose
-        into whichever wall happens to be on that side half the time; picking the
-        sign from the wider of the two side clearances swings away from the
-        tighter wall instead.
+Ackermann reverse flips the yaw response (``yaw_rate = (v/L)*tan(steer)`` with
+``v < 0``), so a fixed sign swings the nose into whichever wall is on that side
+half the time; pick the sign from the wider side clearance instead.
 
-        Neither side clearance is usable exactly when this matters most: a FRONT
-        threat fires at every corner, where both side sectors legitimately see
-        past the inner block into open track and read as no-return (or as a near-
-        tie), not as a wall. A fixed fallback there is not a rare edge case, it
-        is every corner of every lap, and always resolving it toward the same
-        side is a standing bias that never shows up in a sim whose LIDAR sees the
-        true walls cleanly enough to rarely tie at all -- no symmetry check
-        catches it because it does not depend on which way around the loop the
-        round travels; it depends only on which body side the fallback happens to
-        prefer.
+A side with no valid ray is not a tie: nothing registered within range, which
+is the clearest "open" reading. Substituting ``no_data_range_m`` keeps that
+signal, so the direction fallback only fires when neither side has anything to
+say. At a corner both sides legitimately read open, and the island geometry
+(the block stays on the robot's right going clockwise) picks the side away
+from it. ``direction`` is the inferred travel direction; ``None`` falls back to
+the old fixed side rather than stall.
 
-        The loop geometry itself resolves the *remaining* tie without guessing:
-        going clockwise around the island keeps it on the robot's right for the
-        entire lap, counterclockwise keeps it on the left, so the side away from
-        the island is the structurally safer one to swing the nose toward when
-        LIDAR gives no side any edge at all. ``direction`` is the inferred travel
-        direction, the same source ``LapDetector`` and the planned path already
-        trust; ``None`` (only possible in the sliver before inference settles, a
-        few corridor widths into the round) falls back to the old fixed side
-        rather than stall the maneuver.
-
-        A side with no valid ray is not the same as a tie: it means nothing
-        registered within sensor range on that side at all, which is itself the
-        clearest possible "open" reading, most sharply so pinned against a wall,
-        where the jammed side reads a real, close, valid return and the free side
-        legitimately has nothing to reflect off within range. Substituting
-        ``no_data_range_m`` for a missing side keeps that signal instead of
-        discarding it; the direction fallback below now only fires when neither
-        side has anything to say.
-
-        That substitution also leaves the direction fallback effectively dead:
-        once a missing side gets a number, exact float equality of
-        ``left_clear`` and ``right_clear`` rarely fires, so the fallback runs
-        almost only when neither side has a valid ray. The island reasoning is
-        correct design intent but cannot explain observed behaviour -- the
-        comparison at a corner answers a different question from the router's
-        pass-side choice. See
-        ``adr:0050-escape-steering-degrees-and-committed-side``.
+See ``adr:0050-escape-steering-degrees-and-committed-side``.
         """
         if lidar_ranges is not None:
             left = _sector_to_model(
@@ -886,36 +853,26 @@ class CollisionAvoidanceController:
     ) -> tuple[float, bool]:
         """Let the router's committed pass side outrank "steer away from the threat".
 
-        The FRONT branch consults ``preferred_sign`` when
-        ``escape_side_follows_committed_sign`` is set, and the two SIDE branches
-        must as well: picking from the threat side and ``already_touching`` alone
-        can steer against the side the router needs, and a wrong-side pass ends
-        the round. See ``adr:0050-escape-steering-degrees-and-committed-side``.
+The FRONT branch consults ``preferred_sign`` when
+``escape_side_follows_committed_sign`` is set, and the SIDE branches must as
+well: picking from the threat side and ``already_touching`` alone can steer
+against the side the router needs, and a wrong-side pass ends the round. See
+``adr:0050-escape-steering-degrees-and-committed-side``.
 
-        REFUSES, never redirects. When the router's side and the threat are on
-        OPPOSITE flanks there is no conflict -- steering away from the threat
-        already goes where the router wants -- so the manoeuvre is untouched.
-        When they are on the SAME flank, this reverses straight instead of
-        shoving the chassis to the wrong side of the pillar.
+REFUSES, never redirects. Opposite flanks: no conflict, untouched. Same flank:
+reverse straight instead of shoving the chassis to the wrong side of the
+pillar. The second return value is that refusal, and the caller must also
+switch the tick to reverse speed -- zeroing steering alone would creep forward
+at the threat with no steer-away reflex.
 
-        The second return value is that refusal, and the caller needs it: a
-        refusal must also switch the tick to the reverse speed, not merely zero
-        the steering. The caller applies this; zeroing steering alone would
-        creep the chassis forward at the threat with no steer-away reflex.
+It does not steer toward the wanted side: that flank may merely clear
+``escape_side_override_min_clearance_m``, which is not room to rotate.
+Refusing keeps the benefit that matters and leaves the pass to the planner on
+re-approach.
 
-        It does not steer toward the wanted side: the override only refuses to
-        push AWAY from the side the router needs. Steering toward it would drive
-        into a flank that merely clears ``escape_side_override_min_clearance_m``,
-        which is not room to rotate the chassis. Refusing keeps the benefit that
-        matters -- the escape stops pushing to the wrong side -- and leaves the
-        pass to the planner on re-approach, the only actor that knows which side
-        is correct. That is the K-turn's own answer to the same conflict.
-
-        ``preferred_sign`` is negative for LEFT (see
-        ``compute_escape_maneuver``'s docstring). ``threat_is_left`` is passed
-        by the branch rather than re-derived from ``away_sign``, whose meaning
-        inverts between the creeping (forward) and touching (reverse) cases --
-        deriving it here got that backwards once already.
+``preferred_sign`` is negative for LEFT. ``threat_is_left`` is passed by the
+branch rather than re-derived from ``away_sign``, whose meaning inverts
+between creeping and touching.
         """
         if preferred_sign is None or not self.side_correction_follows_committed_sign:
             return away_sign, False

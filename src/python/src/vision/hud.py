@@ -1,34 +1,20 @@
 """Draw a navigation stats HUD and a mini LIDAR radar onto a frame.
 
-Composited onto the per-run recorded video (see
-adr:0071-round-recording-mcap)
-so the video shows not just what the camera saw but what the robot decided --
-a "visual mcap." Kept as pure numpy/cv2 functions with no ROS2 dependency, so
-the design can be iterated on and previewed (scripts/vision/preview_hud.py)
-without a running node, hardware, or even a real video.
+Composited onto the per-run recorded video (adr:0071-round-recording-mcap), a
+"visual mcap": not just what the camera saw but what the robot decided. Pure
+numpy/cv2, no ROS2, so it can be previewed (scripts/vision/preview_hud.py)
+without a node, hardware or video.
 
-Both functions render onto whatever resolution they're handed and never raise
-on missing data -- a field not yet present in the latest NavigatorDebugSnapshot
-(e.g. before the first /nav_debug message, or a field that's None on the
-current phase -- see NavigatorDebugSnapshot's own docstring) renders as "--",
-never a stale prior value and never a crash.
+Both functions render at whatever resolution they are handed and never raise
+on missing data: an absent field renders as "--", never a stale value.
+Layout: status panel top-left, control panel top-right, LIDAR radar
+bottom-right, and the team mark bottom-left (cosmetic). Pixel sizes, colours
+and the radar range are tuning constants (HudConfig /
+src/config/hardware/vision/hud.toml), not literals.
 
-Layout: a status panel top-left (challenge/phase/direction/corridor/lap/
-heading -- "where things stand"), a control panel top-right (speed/steer/
-crosstrack/risk/maneuver/signs -- "what the robot is doing about it right
-now"), the LIDAR radar bottom-right, and the team mark watermarked bottom-left
-(src/assets/vision/voltimor-mark.png -- see scripts/vision/_make_hud_logo.py
-for how it was derived from the brand asset) -- purely cosmetic, unlike
-the other three. All pixel sizes, colours and the radar's display
-range are tuning constants, not literals -- see HudConfig /
-src/config/hardware/vision/hud.toml, same pattern every other hardware/vision
-config in this repo follows (VisionNode's own Config, NavigationTuning, etc.).
-
-The HEADING line is the "gyroscope" stat -- deliberately read from
-NavigatorDebugSnapshot's pose_yaw (already IMU-quaternion-fused by the pose
-estimator), not from a raw /imu/data angular_velocity subscription, which is
-all zeros on this hardware. See
-``adr:0084-localizer-divergence-and-relocalization``.
+The HEADING line reads NavigatorDebugSnapshot's pose_yaw (already IMU-fused),
+not a raw /imu/data angular_velocity subscription, which is all zeros on this
+hardware. See ``adr:0084-localizer-divergence-and-relocalization``.
 """
 
 from __future__ import annotations

@@ -1,33 +1,16 @@
 """Replay /nav_debug (and optionally /ackermann_cmd) from a recorded race bag.
 
-Supersedes the former ``diag_bag_timeline.py`` and ``diag_bag_trace.py`` --
-all three were "replay /nav_debug, print a table of columns" scripts that
-differed mainly in table granularity and time sampling. One script, three
-column presets:
+Supersedes diag_bag_timeline.py and diag_bag_trace.py; one script, three
+column presets: ``coarse`` (one wide row per sampled tick), ``trace``
+(full-rate pose/risk/escape/stuck in a window, optionally interleaved with
+/ackermann_cmd) and ``steer`` (default: the pure-pursuit inputs behind each
+steering command).
 
-  * ``coarse`` (was diag_bag_timeline.py): one wide row per sampled tick --
-    phase/corridor/waypoint/pose/clearance/risk/stuck. Coarse time sampling
-    (``--every 1.0`` by default) for a whole-run overview.
-  * ``trace``  (was diag_bag_trace.py): full-rate pose/risk/escape/stuck
-    trace within a ``[--start, --until]`` window, optionally interleaved
-    with ``/ackermann_cmd`` rows via ``--cmd``.
-  * ``steer``  (default, the original diag_bag_steer.py): pure-pursuit
-    inputs behind each steering command -- the waypoint chased, the target
-    point, the heading error steering is proportional to, and the
-    corridor-width belief the plan was built from.
-
-``--stats`` adds a block of aggregate diagnostics folded in from two
-one-off tmp scripts (tmp_compare.py, tmp_trace.py): target-distance vs.
-lookahead ratio, waypoint-advance/stall-rate, a steering-value histogram,
-the angle_error sign split, and a "target behind robot" (x_local<=0) check.
-It works from the same normal_drive rows the table presets already decode,
-so it does not duplicate any column/sampling logic.
-
-``--effectiveness`` asks the question the table presets cannot: does the
-chassis actually achieve the yaw rate its MEASURED steering angle implies?
-Pure pursuit can command correctly and the servo obey exactly while the robot
-still corners wide. A left/right split in the answer is a steering trim
-offset, which shows up on track as a direction-dependent path error.
+``--stats`` adds aggregate diagnostics (target/lookahead ratio, waypoint
+advance and stall rate, steering histogram, angle_error sign split, "target
+behind robot" check). ``--effectiveness`` asks whether the chassis achieves
+the yaw rate its MEASURED steering angle implies; a left/right split is a
+steering trim offset.
 
 Usage:
     pixi run -e dev python scripts/bag/diag_bag_steer.py RUN_DIR --preset steer --until 7

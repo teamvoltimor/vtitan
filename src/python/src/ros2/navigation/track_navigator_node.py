@@ -78,56 +78,29 @@ logger = logging.getLogger(__name__)
 def pose_is_worth_anchoring(fit_cost: float | None, threshold: float) -> bool:
     """Is this pose good enough to lay a whole lap's plan around?
 
-    Pure, and module-level for the same reason ``pose_at_time`` is: the decision
-    is arithmetic and deserves a test that does not need a ROS node.
+Used at the bay-exit hand-over, which re-anchors the plan to that tick's pose
+-- the moment in a round when that trust is least deserved, because the pocket
+is where the localizer is worst, and a plan laid out around a wrong pose is
+not a resync but a different round.
 
-    Used at the bay-exit hand-over, which re-anchors the plan to the pose of that
-    tick. The hand-over is the one moment in a round when that trust is least
-    deserved, because the pocket is where the localizer is worst, and a plan laid
-    out around a wrong pose is not a resync but a different round.
+MEASURED on the five in-bay rounds of 2026-09-15 evening: fit cost at
+hand-over was 0.0120-0.0127 on the four rounds that anchored near waypoint 5
+(2-3 laps), and 0.0454 on the one that anchored to waypoint 41 and travelled
+AGAINST its own belief.
 
-    MEASURED on the five in-bay rounds of 2026-09-15 evening, the first to carry
-    that re-anchor. Fit cost at hand-over, against the waypoint the plan then
-    anchored to:
+IT IS NOT A PERFECT SEPARATOR, and five rounds are not the evidence. Scored
+over every in-bay round (38 judged, ``diag_bag_reanchor_gate.py``): it fires on
+6, of which 3 drove the wrong way round against 2 of the 32 below threshold --
+50% vs 6.3%, odds 15.0, Fisher p = 0.0207. Predictive, not decisive. It MISSES
+two wrong-way rounds with healthy fit (one is the known
+global-relocalization event), and FIRES on one that completed three laps --
+that one predates the re-anchor, so its waypoint 41 IS the fallback a refusal
+reverts to.
 
-        214555  0.0122  wp 0   2 laps
-        214858  0.0120  wp 5   3 laps
-        215148  0.0127  wp 5   3 laps
-        215659  0.0123  wp 5   (stopped early, for an unrelated wrong-side pass)
-        215743  0.0454  wp 41  travelled AGAINST its own belief, 0.12 laps
-
-    Perfect separation on those five. The one round whose fit was 3.7x the others
-    anchored to a pose about 1.5 m out, which put the plan at waypoint 41 -- near
-    the END of the lap -- instead of 5, and the chassis drove that plan. It never
-    recovered, because Obstacles fixes all four corridors at 1000 mm so
-    ``relocalize_min_width_spread_m`` refuses the global search:
-    ``relocalization_count`` stayed 0 for the whole round.
-
-    IT IS NOT A PERFECT SEPARATOR, and five rounds are not the evidence. Scored
-    over every in-bay round recorded (38 judged, ``diag_bag_reanchor_gate.py``)
-    the gate fires on 6, and of those 6 three drove the wrong way round against
-    2 of the 32 below the threshold: 50% against 6.3%, odds 15.0, Fisher
-    p = 0.0207. So the trigger is predictive, not decisive. Both error
-    directions are real and worth naming:
-
-    * it MISSES two wrong-way rounds whose fit was healthy (113121 at -195 deg,
-      140358 at -18 deg). 140358 is the known global-relocalization event, a
-      different mechanism entirely;
-    * it FIRES on 151026, which completed three laps. That one is the reassuring
-      case rather than the damning one: 151026 predates the re-anchor, so its
-      waypoint 41 at hand-over IS the fallback this gate reverts to, and it drove
-      three laps on it. The behaviour a refusal falls back to is not speculative,
-      it is what the robot did for months.
-
-    ``threshold`` is ``relocalize_cost_threshold`` and is NOT fitted to those
-    five rounds. It already ships at 0.03 as this repo's definition of "this pose
-    does not explain the scan", and ``LocalizerHealth.fit_cost``'s own docstring
-    already records 0.010 healthy against 0.043 on the run that lost the track.
-
-    A missing fit cost counts as WORTH anchoring rather than refused: before the
-    first scan there is no evidence to refuse it with, and refusing there would
-    silently disable the re-anchor on every round whose hand-over lands on a tick
-    without a fresh fix.
+``threshold`` is ``relocalize_cost_threshold``, not fitted to those five: it
+ships at 0.03 as this repo's definition of "this pose does not explain the
+scan" (0.010 healthy against 0.043 on the run that lost the track). A missing
+fit cost counts as WORTH anchoring.
     """
     return fit_cost is None or fit_cost <= threshold
 
@@ -740,37 +713,28 @@ class TrackNavigator(Node, ResettableNode):
     def _replay_creep_sightings(self, heading_delta: float, corridor: Section) -> None:
         """Feed the buffered bay-exit sightings into the map, frame-corrected.
 
-        WHY THIS EXISTS. The node returns out of the control tick while the exit
-        manoeuvre holds the chassis, so ``CoreNavigator.step`` -- and with it the
-        router call that performs the blind discovery ingest -- never runs. The
-        sign map is therefore EMPTY for the 8-14 s the pocket costs. MEASURED
-        over 18 in-bay rounds, the first pillar's first sighting and its
-        commitment are the SAME instant in 13 of them, and that pass fails 33.3%
-        against about 10% for every later pass, 56% when it must cross.
+WHY THIS EXISTS. The node returns out of the control tick while the exit
+manoeuvre holds the chassis, so ``CoreNavigator.step`` -- and the blind
+discovery ingest -- never runs, leaving the sign map EMPTY for the 8-14 s the
+pocket costs. MEASURED over 18 in-bay rounds: the first pillar's first
+sighting and its commitment are the same instant in 13, and that pass fails
+33.3% against about 10% later, 56% when it must cross.
 
-        WHY BUFFERED AND NOT LIVE. ``direction`` is None for the whole exit and
-        the published yaw then moves by pi at the hand-over: measured -111 to
-        +73.5 degrees on the counterclockwise rounds, a delta of +184.8. A live
-        projection therefore files every counterclockwise sighting on the far
-        side of the mat, and the numbers are unambiguous -- as published, 1.4% of
-        counterclockwise observations land within 0.35 m of the pillar the round
-        commits to, against 37.3% clockwise; replaying counterclockwise with the
-        yaw turned by pi moves "on any real pillar" from 5.5% to 44.2% while the
-        same turn destroys clockwise, 71.2% to 0.1%. A clean two-sided control.
+WHY BUFFERED AND NOT LIVE. ``direction`` is None for the whole exit and the
+published yaw then moves by pi at hand-over (measured -111 to +73.5 degrees
+counterclockwise, a delta of +184.8). A live projection files every
+counterclockwise sighting on the far side: 1.4% of them land within 0.35 m of
+the committed pillar against 37.3% clockwise; replaying with the yaw turned by
+pi moves "on any real pillar" from 5.5% to 44.2% while destroying clockwise,
+71.2% to 0.1%. The correction is the one ``_commit_direction`` already
+computes for the creep WIDTH samples, passed in so the two cannot drift.
 
-        So the correction is exactly the one ``_commit_direction`` already
-        computes for the creep WIDTH samples, applied to the same kind of stale
-        yaw, and it is passed in rather than recomputed so the two cannot drift.
+REPLAYED TICK BY TICK, not as one batch: a track needs ``MIN_HITS``
+confirmations across ticks before the map publishes it.
 
-        REPLAYED TICK BY TICK, not as one batch: a track needs ``MIN_HITS``
-        confirmations across ticks before the map publishes it, and one batch
-        would count once however many sightings it held.
-
-        WHY IT SHIPS OFF. 63% of those accepted observations land somewhere
-        OTHER than the pillar, and this map is already known to invent pillars,
-        so the junk has to be measured on the bags before the flag can be
-        trusted. The corpus cannot referee it: its scenarios start outside the
-        bay, so the branch never runs there.
+WHY IT SHIPS OFF: 63% of those accepted observations land somewhere other
+than the pillar, and this map already invents pillars. The corpus cannot
+referee it -- its scenarios start outside the bay.
         """
         if not self._creep_sightings:
             return
@@ -1660,34 +1624,23 @@ class TrackNavigator(Node, ResettableNode):
     def reset(self) -> None:
         """Clear this node's race-scoped state ahead of a new race.
 
-        Re-zeros the heading reference (RVC yaw is relative to power-on, and
-        the robot is carried to the track after that, so the offset latched
-        by the first IMU reading refers to whatever orientation it happened
-        to be held in) and clears CoreNavigator's own per-race state. The
-        ParkController can't be rewound once its phase reaches DONE, so a
-        fresh one is built the same way the first one was, from the same
-        section/direction/metadata.
+Re-zeros the heading reference (RVC yaw is relative to power-on and the robot
+is carried to the track after that), clears CoreNavigator's per-race state,
+and rebuilds the ParkController -- it cannot be rewound once its phase
+reaches DONE.
 
-        Also re-seeds the position estimate to this race's starting pose, for
-        the same reason: the state machine can cycle FINISHED -> BOOT_CHECK ->
-        READY -> RACING purely from the button, with no process restart, so
-        without this a new race's very first tick starts from wherever the
-        *previous* race's LIDAR localizer last drifted to, not from the new
-        race's actual starting pose (see
-        adr:0084-localizer-divergence-and-relocalization). The localizer's own
-        drift during a single race is a separate, still-open question; this only
-        stops it from compounding across races.
+Also re-seeds the position estimate to this race's starting pose: the state
+machine can cycle FINISHED -> BOOT_CHECK -> READY -> RACING from the button
+alone, so otherwise the first tick starts from wherever the previous race's
+localizer drifted to (see adr:0084-localizer-divergence-and-relocalization).
+The localizer's drift within one race is still open; this only stops it
+compounding across races.
 
-        A blind round also rebuilds the width and direction estimators here.
-        The state machine can cycle FINISHED -> BOOT_CHECK -> READY -> RACING
-        purely from the button, with no process restart, so without this a
-        re-run inherits the previous race's learned corridor widths and
-        resolved travel direction: _direction_estimator.is_settled stays True
-        forever once the first race infers a direction, so _resolve_direction
-        would short-circuit and the robot would drive the new race believing
-        it is still going whichever way the last one went -- observed as
-        "it keeps the old track" and, if the new race is actually the other
-        direction, as steering the wrong way from the first waypoint.
+A blind round also rebuilds the width and direction estimators, or a re-run
+inherits the previous race's learned widths and resolved direction --
+``is_settled`` stays True forever once the first race infers a direction, so
+the robot would drive the new race believing it is still going the last one's
+way.
         """
         self._gateway.reset_heading_reference()
         self._gateway.reset_position(self._start_xy.x, self._start_xy.y)

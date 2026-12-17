@@ -27,22 +27,9 @@ const stepBisections = 8
 // when a solid surface cuts it short, or nil when no part of it fits and
 // the body cannot move at all.
 //
-// Rotation and translation are limited SEPARATELY, and that separation is
-// the whole point. A wall bounds how far the chassis may TURN, not whether
-// it may advance: a real car against a wall keeps driving with its corner
-// scraping while the steering gradually pulls it clear. Scaling both
-// together instead leaves the chassis stuck at its maximum yaw forever,
-// because from there every step asks for more rotation -- each tick the
-// turn needs about 2mm more clearance than the same tick's forward motion
-// earns, so no fraction of it ever fits.
-//
-// So: keep the full translation and take whatever fraction of the turn
-// fits alongside it. Advancing at the limiting angle earns a fraction of a
-// millimeter of clearance per tick, which lets a little more of the turn
-// through on the next one, and the chassis peels away. Only if the
-// translation itself is blocked -- driving squarely into a wall -- is it
-// cut back, and then to nothing, so head-on contact still makes no
-// progress and reversing out is still a real escape.
+// Rotation and translation are limited SEPARATELY (a wall bounds the turn,
+// not the advance); see docs/go-sim-collision.md for why that separation is
+// the whole point.
 //
 // slide changes only the blocked-translation branch. Without it the move is
 // scaled along the vector it already had, so a chassis leaning into a

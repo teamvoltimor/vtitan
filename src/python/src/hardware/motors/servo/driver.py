@@ -2,39 +2,29 @@
 
 One servo drives both axles through the linkage: the rear wheels turn by the
 same amount as the front but in the OPPOSITE direction (confirmed on hardware;
-see ``adr:0076-drivetrain-and-steering-hardware``). This was previously
-documented as "parallel/crab steering", which is the opposite geometry. The
-consequence for anything reasoning about motion is that the chassis pivots
-about its centre, not the rear axle, and yaws twice as fast as a front-steer
-car at the same angle -- see src/simulation/kinematics.py.
+see ``adr:0076-drivetrain-and-steering-hardware``). The chassis pivots about
+its centre, not the rear axle, and yaws twice as fast as a front-steer car at
+the same angle -- see src/simulation/kinematics.py.
 
 Implements the ``SteeringDriver`` port for a hobby RC servo driven by a 50 Hz
-PWM signal, using the kernel's **hardware** PWM peripheral via
-``/sys/class/pwm``. The servo has no position feedback: reported speed is
-always 0 and reported position is the last commanded value.
+PWM signal through the kernel's **hardware** PWM peripheral
+(``/sys/class/pwm``). There is no position feedback: reported speed is always 0
+and reported position is the last commanded value.
 
-Why sysfs and not gpiozero: gpiozero's ``PWMOutputDevice`` under the pin
-factory the Pi Zero actually uses (``LGPIOFactory``) generates the pulse train
-in *software*, so kernel scheduling jitter lands directly on the servo's pulse
-width and the servo visibly twitches even while holding a fixed angle.
-On hardware the twitching persisted with a single command and no PWM rewrites
-at all, and on a fresh battery, which ruled out both command traffic and supply
-sag. The hardware peripheral is immune to CPU load. See
-``adr:0076-drivetrain-and-steering-hardware``.
+Why sysfs and not gpiozero: under LGPIOFactory gpiozero generates the pulse
+train in software, so scheduling jitter lands on the pulse width and the servo
+twitches; the hardware peripheral is immune to CPU load. Measured with a
+single command, no PWM rewrites and a fresh battery, ruling out command
+traffic and supply sag.
 
-This requires the PWM overlay to be mapped onto the servo's pin. On this
-robot (servo on GPIO 12) that is::
+Requires the PWM overlay on the servo's pin (GPIO 12 here)::
 
     dtoverlay=pwm,pin=12,func=4      # func=4 is ALT0, GPIO 12's PWM function
 
-in ``/boot/firmware/config.txt`` (applied by ``scripts/provisioning/bootstrap-fresh-zero.sh``),
-followed by a reboot. Without it there is no ``pwmchip`` to open and
-:meth:`connect` fails with a message saying so -- deliberately, rather than
-silently falling back to jittery software PWM.
-
-Access is group-based, not root-only: Raspberry Pi OS ships a udev rule
-(``99-com.rules``) that chgrp's ``/sys/class/pwm`` to ``gpio``, and the service
-user is in that group.
+in ``/boot/firmware/config.txt`` (see
+``scripts/provisioning/bootstrap-fresh-zero.sh``), then reboot; without it
+:meth:`connect` fails rather than falling back to software PWM. Access is
+group-based: the udev rule chgrp's ``/sys/class/pwm`` to ``gpio``.
 """
 
 from __future__ import annotations

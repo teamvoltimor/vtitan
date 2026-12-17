@@ -1,28 +1,15 @@
 """Reconstruct the planned waypoint path and replay the real target-selection logic against a bag.
 
-Builds the same path ``calculate_waypoints`` would have built for the race
-(from a corridor-width belief, direction, and starting section), then
-replays the real ``WaypointController.select_target_point`` against each
-bag tick's logged pose/waypoint_index and compares the result against what
-the robot actually logged as its steering target. Consolidates four one-off
-tmp scripts written during a path/index-mapping investigation:
-
-  * default mode         -- tmp_replay_sel.py: build one path, replay
-    ``select_target_point`` tick-by-tick, report match/mismatch.
-  * ``--candidate-scan``  -- tmp_probe_tick.py: per-tick SKIP/RETURN
-    reasoning trace through the forward candidate search.
-  * ``--solve-rotation``  -- tmp_solve_idx.py: brute-force which
-    (width, arc, waypoint-index rotation) combination reproduces the bag.
-  * ``--try-reversed``    -- tmp_reversed.py: test the CW/CCW/reversed-path
-    hypotheses against the bag's logged selections.
-
-The brute-force grid/rotation searches in ``--solve-rotation`` and the
-3-way path-variant search in ``--try-reversed`` are parallelized with
-``ProcessPoolExecutor``, following the pattern in
+Builds the same path ``calculate_waypoints`` would have built for the race and
+replays ``WaypointController.select_target_point`` against each tick's logged
+pose/waypoint_index, comparing against the logged steering target. Modes:
+default (tick-by-tick match/mismatch), ``--candidate-scan`` (per-tick
+SKIP/RETURN reasoning), ``--solve-rotation`` (brute-force width/arc/index
+rotation) and ``--try-reversed`` (CW/CCW/reversed hypotheses). The grid
+searches are parallelized with ``ProcessPoolExecutor``, as in
 ``scripts/sim/diag_open_parallel.py``.
 
-See adr:0052-pursuit-target-selection for the target selection and waypoint
-index semantics this replays.
+See adr:0052-pursuit-target-selection for the semantics it replays.
 
 Usage:
     pixi run -e dev python scripts/bag/diag_bag_path_replay.py RUN_DIR

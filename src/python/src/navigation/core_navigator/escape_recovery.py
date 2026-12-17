@@ -220,34 +220,19 @@ class EscapeRecovery:
     ) -> EscapeManeuver:
         """Reverse STRAIGHT instead of locked when the tail would sweep into something.
 
-        Ackermann reverse with the wheels turned toward one side backs the rear
-        axle along an arc curving to THAT side while the nose swings the other
-        way, so the tail moves back and sideways into the lane beside its own
-        flank. The wanted-side gate in ``_k_turn_steer_sign`` checks the side the
-        nose goes to; nothing checked the strip the tail sweeps, which is where
-        the pillar the chassis was passing sits when the wall ahead fires the
-        escape. Measured on the corpus: five of six pillar pushes accrued IN
-        REVERSE, the locked K-turn shoving a pillar at 100-135 deg of bearing
-        and 0.19-0.24 m from the chassis centre 6-57 mm per manoeuvre, while a
-        straight reverse from the same pose clears it by ~8 cm.
+Ackermann reverse with the wheels turned backs the rear axle along an arc
+while the nose swings the other way, so the tail moves back and sideways into
+the lane beside its own flank. The wanted-side gate in ``_k_turn_steer_sign``
+checks the side the nose goes to; this checks the strip the tail sweeps: from
+the rear bumper back by the reverse distance, and sideways from the tail-side
+flank out by ``k_turn_tail_clearance_m``. A strip, not a quadrant, so a
+parallel corridor wall at a normal lateral gap does not count.
 
-        The swept strip, in the chassis frame: from the rear bumper back by the
-        manoeuvre's own reverse distance, and sideways from the tail-side flank
-        out by ``k_turn_tail_clearance_m``. A strip rather than a quadrant so a
-        corridor wall running parallel to the chassis at a normal lateral gap
-        does not count -- the tail curves a few centimetres toward it and clears
-        it, and declining on it stalls the escape the corridor needs.
-
-        Two sources, because the pillar sits in the LIDAR's rear occlusion band
-        far more often than not: the raw scan with self-returns removed, and the
-        mapped sign positions the router already owns (shrunk by the pillar's
-        half-width, since the map holds the centre). Straight reverse is the
-        K-turn's own answer to a shut wanted side, so the downstream behaviour
-        (no side learned, escalation base kept) is already defined.
-
-        This is the operator's rule applied to the manoeuvre rather than the
-        trigger: do not attempt what does not fit, back up straight to make the
-        room, and let the planner re-approach.
+Measured on the corpus: five of six pillar pushes accrued IN REVERSE, the
+locked K-turn shoving a pillar 6-57 mm per manoeuvre, while a straight reverse
+from the same pose clears it by ~8 cm. Straight reverse is the K-turn's own
+answer to a shut wanted side, so the downstream behaviour (no side learned,
+escalation base kept) is already defined.
         """
         reach = self._escape.k_turn_tail_clearance_m
         if reach <= 0.0 or maneuver.speed >= 0.0 or maneuver.steering == 0.0 or self._retracing:

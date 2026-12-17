@@ -1,59 +1,31 @@
 """The axis definitions the hardware and simulator fidelity probes SHARE.
 
 ``scripts/bag/diag_bag_fidelity_axes.py`` measures a recorded round and
-``scripts/sim/diag_fidelity_axes.py`` measures a simulated one. The whole point
-of that pair is that their two outputs can be read side by side, and that only
-works if every axis is defined ONCE. Before the shared band table, the two
-sides disagreed on the LIDAR sector bands, which is exactly the boundary a
-sim-vs-hardware divergence audit hinges on; see
-``adr:0086-simulator-realism``. A shared band table makes that class of mistake
-impossible.
+``scripts/sim/diag_fidelity_axes.py`` a simulated one; their outputs are read
+side by side, so every axis is defined ONCE here (a disagreement on the LIDAR
+sector bands would sit exactly on the boundary a sim-vs-hardware audit hinges
+on; see ``adr:0086-simulator-realism``). Nothing here reads a bag or drives a
+simulator: SECTOR_BANDS, contiguous_episodes, SectorCensus,
+VisionFreshness/frame_carries_observation, and the format_* helpers that keep
+both outputs' line shapes identical.
 
-Nothing here reads a bag or drives a simulator. It holds the definitions both
-sides must agree on:
+TRAP: the bands are in the ROBOT frame, ``/scan`` is in the SENSOR frame, and
+``lidar.inverted = true`` makes them 180 degrees apart on this mount. Use
+``bag_io.scan_to_ranges_angles`` or apply ``bag_io.LIDAR_YAW_OFFSET_RAD``
+yourself; ``diag_bag_lidar_frame_census.py`` exists to make that error
+visible.
 
-* :data:`SECTOR_BANDS` -- the LIDAR bearing bands, in the ROBOT frame.
-* :func:`contiguous_episodes` -- how a run of manoeuvre ticks becomes one episode.
-* :class:`SectorCensus` -- streaming accumulation of finite/sub-floor ray shares.
-* :class:`VisionFreshness` and :func:`frame_carries_observation` -- the VISION
-  axis, which this module did not own until 2026-09-16 and which the two halves
-  had therefore drifted apart on twice over. See below.
-* the ``format_*`` helpers -- identical line shapes, so a diff of the two
-  outputs is a diff of the ROBOT, not of two authors' f-strings.
-
-TRAP, and it is the one that voided a whole night of measurement: the bands are
-stated in the ROBOT frame, and a bag's ``/scan`` is in the SENSOR frame. They
-differ by ``RobotSpecs.lidar_yaw_offset_rad()``, which is 180 degrees on this
-mount because ``robot.toml`` sets ``lidar.inverted = true``. Feed raw
-``msg.ranges`` angles in here and every band lands on the opposite side of the
-car. Use ``bag_io.scan_to_ranges_angles``, which applies the offset, or add
-``bag_io.LIDAR_YAW_OFFSET_RAD`` yourself. See
-``diag_bag_lidar_frame_census.py``, which exists to make that error visible.
-
-SECOND TRAP, and the reason the vision axis moved in here: an axis this module
-does not OWN is an axis the two halves will define differently, and they did.
-Both biases were measured on ``run_20260915_140358`` and both inflated the
-hardware side:
-
-1. The bag half counted a frame as vision if ``"red"`` or ``"green"`` appeared
-   anywhere in ``str(payload)``. That counts detections production THROWS AWAY:
-   ``bag_io.decode_detections`` skips a record with no usable bbox, and
-   ``sign_discovery.detection_to_observation`` then drops anything whose aspect
-   ratio is not a pillar's. The three numbers on that round are 50.2% raw,
-   39.7% typed, and 32.2% surviving to an observation -- so the loose match
-   overstated the real axis by more than half again.
-2. The bag half divided by ALL nav ticks and the simulator half by GATEWAY
-   POLLS, which on hardware are 81.3% of ticks. Two shares with different
-   denominators printed in the same line shape read as one comparison and are
-   not one.
-
-So the hardware number is the PRODUCTION-OBSERVATION share -- what the navigator
-could actually act on -- and every printed share now names its own denominator.
-Measured under those definitions: hardware 32.2% / 31.7% / 24.9% on
-``run_20260915_140358`` / ``140852`` / ``141413``, mean 29.6%, against a
-simulator that returns a detection on 29.6% of polls at
-``simulation.vision_frame_miss_rate = 0.30``. That agreement is what calibrated
-the knob, and it only exists because both sides finally mean the same thing.
+The vision axis moved in here because an axis this module does not OWN is one
+the two halves define differently, and they did: the bag half counted any
+frame whose payload string mentioned a colour (including detections production
+throws away) and divided by all nav ticks while the simulator divided by
+gateway polls (81.3% of ticks on hardware). Both inflated the hardware side on
+``run_20260915_140358``. The hardware number is now the production-observation
+share -- what the navigator could act on -- and every printed share names its
+denominator. Measured: hardware 32.2%/31.7%/24.9% (mean 29.6%) against a
+simulator returning a detection on 29.6% of polls at
+``simulation.vision_frame_miss_rate = 0.30``, which is what calibrated the
+knob.
 """
 
 from __future__ import annotations

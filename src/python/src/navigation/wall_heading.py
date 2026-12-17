@@ -1,39 +1,30 @@
 """Read absolute heading off the walls, to bound what the gyro cannot.
 
-Heading is the only quantity in the state estimate that nothing corrects.
-Position is anchored by :class:`~src.navigation.localization.LidarLocalizer`
-matching scans against the walls, but that solver takes yaw *as given* -- so
-yaw comes from the IMU alone, and a BNO085 in UART-RVC mode is 6-axis with no
-magnetometer and no absolute reference. Its error is a ramp, not a bound.
-
-The measurements say heading is the axis that decides rounds, which is why a
-small gyro scale error is enough to lose them. The position-error and drift
-budgets are in ``adr:0054-absolute-heading-from-walls``,
-``adr:0079-imu-6axis-and-yaw-reference`` and ``adr:0086-simulator-realism``.
+Heading is the only quantity in the state estimate nothing corrects. Position
+is anchored by the localizer matching scans against walls, but that solver
+takes yaw *as given* -- yaw comes from the IMU alone, and a BNO085 in UART-RVC
+mode is 6-axis with no magnetometer and no absolute reference, so its error is
+a ramp, not a bound. The measurements say heading decides rounds, which is why
+a small gyro scale error loses them. Budgets in
+``adr:0054-absolute-heading-from-walls``, ``adr:0079-imu-6axis-and-yaw-reference``
+and ``adr:0086-simulator-realism``.
 
 ## The observation
 
-The track is a Manhattan world: the outer boundary and every face of the inner
-block run along x or y. So in the robot frame every wall segment lies at
-``-yaw`` modulo 90 degrees, and a single sweep therefore *observes* absolute
-heading -- mod 90, with the ambiguity resolved by whichever of the four
-candidates is nearest the IMU's own estimate.
-
-That makes heading bounded by the same geometry that already bounds position,
-using a sensor the robot already has, and it does not care how long the round
-has been running.
+The track is a Manhattan world, so in the robot frame every wall segment lies
+at ``-yaw`` modulo 90 degrees, and one sweep therefore *observes* absolute
+heading mod 90 -- ambiguity resolved by whichever candidate is nearest the
+IMU's estimate. Heading becomes bounded by the same geometry that bounds
+position, using a sensor the robot already has.
 
 ## How
 
-Consecutive returns that lie on the same surface give a segment whose direction
-is a wall direction. Taking the circular mean of ``4 * theta`` folds the four
-90-degree-apart candidates onto one another, so they reinforce instead of
-cancelling; dividing the resulting angle by 4 recovers the offset.
-
-Traffic signs and parking blocks are also axis-aligned in this track, so they
-contribute to the same estimate rather than corrupting it -- but a *rotated*
-obstacle would, which is why the estimate is a weighted vote with a
-concentration test rather than a mean over everything returned.
+Consecutive returns on the same surface give a segment whose direction is a
+wall direction. The circular mean of ``4 * theta`` folds the four 90-degree
+candidates onto each other so they reinforce; dividing by 4 recovers the
+offset. Signs and parking blocks are axis-aligned too and only help -- but a
+*rotated* obstacle would not, which is why this is a weighted vote with a
+concentration test rather than a mean over everything.
 """
 
 from __future__ import annotations

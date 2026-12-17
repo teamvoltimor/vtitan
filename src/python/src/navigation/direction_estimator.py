@@ -1,40 +1,29 @@
 """Infer which way round the loop the robot is travelling, from LIDAR alone.
 
-Travel direction is the last thing the robot had to be told. Corridor widths it
-learns (:mod:`src.navigation.corridor_estimator`) and the starting section it
-can simply assume, because assuming it only rotates the robot's private world
-frame (:mod:`src.navigation.start_conditions`). Direction is different: it is a
-reflection, and getting it wrong puts the inner block on the wrong side of every
-plan.
+Corridor widths are learned and the starting section can be assumed (it only
+rotates the robot's private frame), but direction is a reflection: getting it
+wrong puts the inner block on the wrong side of every plan.
 
 ## The signal
 
-Every corridor has the outer wall on one side and the inner block on the other.
-The block is finite and the outer wall is not, so driving toward the end of a
-corridor the block *ends* while the wall continues -- and the sideways ray on
-that side stops coming back at corridor width and instead runs off down the next
-corridor.
-
-That side is where the track turns, which fixes the rotational sense:
-
-* opening on the **right** -> the block is on the right -> **clockwise**
-* opening on the **left**  -> the block is on the left  -> **counterclockwise**
-
-This is the same corner leakage that :mod:`corridor_estimator` filters out as
-nonsense, read the other way round. There it is noise polluting a width; here it
-is the whole measurement.
+Every corridor has the outer wall on one side and the inner block on the
+other. The block is finite and the wall is not, so driving toward the end of a
+corridor the block *ends* while the wall continues -- the sideways ray on that
+side runs off down the next corridor instead of returning at corridor width.
+That side is where the track turns: opening on the **right** means the block
+is on the right, so **clockwise**; opening on the **left** means
+**counterclockwise**. It is the same corner leakage corridor_estimator filters
+as noise, read the other way round.
 
 ## Why it is easy
 
-The discrimination is between "a wall at 0.6-1.0 m" and "no wall for at least
-the next corridor", so the gap is metres against the LIDAR noise. It does not
-need the robot to be centred, or to know where it is, or even to know the
-corridor width -- only that one side stopped returning a wall and the other did
+The discrimination is "a wall at 0.6-1.0 m" against "no wall for at least the
+next corridor": metres against LIDAR noise. It needs no centring, no position
+and no width -- only that one side stopped returning a wall and the other did
 not. See ``adr:0053-direction-inference-and-start-pose``.
 
-The robot cannot follow a planned path before this resolves, since the path
-depends on the answer. It only has to drive *along* its corridor, which is a
-purely reactive behaviour needing no map.
+The robot cannot follow a planned path before this resolves, but it only has
+to drive *along* its corridor, which is purely reactive.
 """
 
 from __future__ import annotations

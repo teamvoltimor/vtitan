@@ -8,29 +8,6 @@ import (
 
 // CornerLatch is a sticky version of the corner-turn preview.
 //
-// trackmodel.PathTurnAhead is a PREVIEW: it measures the heading change the
-// path makes within CornerPreviewDistanceM ahead of the current waypoint.
-// That makes it a leading signal on approach, which is exactly what
-// WaypointController.SelectLookahead wants -- and it means the signal DECAYS
-// to zero as the chassis enters the arc, because the preview window slides
-// past the corner the chassis is now inside. See
-// adr:0052-pursuit-target-selection.
-//
-// So the signal is smallest precisely when the corner is being driven, and
-// thresholding it un-arms the short lookahead mid-turn. The other two demands
-// cannot cover the gap: crosstrack error is measured against the planned
-// path and stays small while the chassis is ON the path but POINTING off it,
-// and signAhead is an Obstacles-only boolean.
-//
-// Latching on ELAPSED TIME or on a waypoint count would both be proxies. The
-// honest release condition is the one the preview itself stated: it said the
-// path turns by previewed radians, so hold until the chassis has actually
-// turned that much. Nothing else needs to be known about the corner, and a
-// turn that is tighter or slower than planned holds the lookahead for
-// exactly as long as it really takes rather than for a guessed budget.
-//
-// Ported from Python's src/navigation/core_navigator/corner_latch.py.
-//
 // Feed it the raw PathTurnAhead reading and the current chassis yaw each
 // tick; it returns the value the lookahead selector should act on. Callers
 // get the raw reading back unchanged whenever no corner is being driven, so
@@ -38,6 +15,10 @@ import (
 //
 // The zero value is ready to use, and uses cornerCompletionFraction. Use
 // NewCornerLatch to override that for a sweep.
+//
+// Ported from Python's src/navigation/core_navigator/corner_latch.py.
+// See docs/go-navigator.md (corner latch) for why the preview signal needs
+// latching.
 type CornerLatch struct {
 	// completionFraction is zero in the zero value, which
 	// effectiveCompletionFraction reads as "use the default".

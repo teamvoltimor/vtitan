@@ -606,36 +606,22 @@ class SignRouter:
     def _score_pass_sides(self, robot_pos: Waypoint, robot_yaw: float) -> None:
         """Record which signs the chassis has COMPLETELY crossed, and on which side.
 
-        The permitted side is TRAVEL-RELATIVE -- red is passed on the vehicle's
-        right, green on its left (rules 9.19) -- and is exactly the lateral
-        direction ``ROUTING_TABLE`` deforms toward for that colour under the
-        direction this round is driven.
+The permitted side is TRAVEL-RELATIVE -- red on the vehicle's right, green on
+its left (rule 9.19) -- matching the lateral direction ``ROUTING_TABLE``
+deforms toward under this round's direction.
 
-        THE RULE IS A FOOTPRINT CROSSING, NOT A DISTANCE. This used to fire at
-        the instant a sign was retired as passed, which is simply "the centre
-        point is now more than ``passed_dist`` from the sign". Two things are
-        wrong with that and both inflate the count:
+THE RULE IS A FOOTPRINT CROSSING, NOT A DISTANCE. Firing when the centre point
+is simply more than ``passed_dist`` away scores signs the chassis never went
+past (an escape reverse, a K-turn, a wide corner) and forbids the recovery the
+rules allow: 9.19 asks that the vehicle COMPLETELY cross the obstacle on the
+permitted side, and a chassis that strays and corrects before the line has not
+offended.
 
-        * It scores a sign the chassis never actually went past. Any motion that
-          carries the centre 1.6 m away -- an escape reversing out of a pocket, a
-          K-turn, a corner taken wide -- retires the sign and books whichever
-          side the robot happened to be on.
-        * It forbids the recovery the rules explicitly allow. 9.19 asks that the
-          vehicle COMPLETELY cross the obstacle on the permitted side; a chassis
-          that strays and corrects before the line has not offended, and a
-          centre-point-at-one-instant test cannot express that.
-
-        Measured against ground truth, the old rule over-counted violations
-        where a LIDAR-and-true-pose judge reads fewer; the figures are in
-        ``adr:0059-pass-side-travel-relative-and-scorer-independence``.
-
-        So this now mirrors ``scenario_simulator/scoring.py`` exactly: engage
-        while any corner is still short of the sign's depth line, score once the
-        LAST corner is beyond it, and never score a sign that was never seen on
-        the approach side (the in-bay start sits beyond some signs' lines).
-
-        Still the BELIEVED frame -- believed colours and believed positions --
-        so it measures discovery quality, not the round's fate.
+So this mirrors ``scenario_simulator/scoring.py``: engage while any corner is
+short of the sign's depth line, score once the LAST corner is beyond it, never
+score a sign not seen on approach. Still the BELIEVED frame, so it measures
+discovery quality, not the round's fate. Figures in
+``adr:0059-pass-side-travel-relative-and-scorer-independence``.
         """
         if self._direction is None:
             return

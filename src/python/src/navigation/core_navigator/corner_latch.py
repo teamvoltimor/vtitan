@@ -3,28 +3,18 @@
 :func:`~src.navigation.track_geometry.path_turn_ahead` is a *preview*: it
 measures the heading change the path makes within
 ``pursuit.corner_preview_distance_m`` ahead of the current waypoint. That makes
-it a leading signal on approach, which is exactly what
-:meth:`~src.navigation.control.controllers.waypoint_controller.WaypointController.select_lookahead`
-wants -- and it means the signal DECAYS to zero as the chassis enters the arc,
-because the preview window slides past the corner the chassis is now inside.
+it a leading signal on approach, which is what
+``WaypointController.select_lookahead`` wants -- and it means the signal
+DECAYS to zero as the chassis enters the arc, because the preview window
+slides past the corner the chassis is now inside. So the signal is smallest
+precisely when the corner is being driven, and thresholding it un-arms the
+short lookahead mid-turn. ``crosstrack_error`` cannot cover the gap (it stays
+small while the chassis is ON the path but POINTING off it), and
+``sign_ahead`` is an Obstacles-only boolean.
 
-So the signal is smallest precisely when the corner is being driven, and
-thresholding it un-arms the short lookahead mid-turn.
-
-The other two demands cannot cover the gap. ``crosstrack_error`` is measured
-against the planned path and stays small right through the corner -- the chassis
-is ON the path, it is POINTING off it -- and ``sign_ahead`` is an Obstacles-only
-boolean. ``select_lookahead``'s own docstring records the earlier form of this
-failure (commanding a small fraction of lock while still on-path); previewing
-the turn fixed it on approach, and this fixes the same thing once the robot is
-inside the corner.
-
-Latching on ELAPSED TIME or on a waypoint count would both be proxies. The
-honest release condition is the one the preview itself stated: it said the path
-turns by ``previewed`` radians, so hold until the chassis has actually turned
-that much. Nothing else needs to be known about the corner, and a turn that is
-tighter or slower than planned holds the lookahead for exactly as long as it
-really takes rather than for a guessed budget.
+Latching on elapsed time or a waypoint count would be a proxy. Hold instead
+until the chassis has actually turned by the previewed radians: a turn that is
+tighter or slower than planned then holds exactly as long as it takes.
 
 Measured rationale: ``adr:0052-pursuit-target-selection``.
 """

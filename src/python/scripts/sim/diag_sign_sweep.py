@@ -1598,40 +1598,21 @@ def _sign_mask_attribution(
 ) -> tuple[bool | None, float | None, float | None, bool | None]:
     """Was the sign the chassis struck already masked from the escape trigger?
 
-    Finds the true sign nearest the collision point, then checks whether the
-    router had it in ``routed_sign_positions`` (masked) at run end, plus the
-    along-track/lateral geometry ``_sign_evade_steer`` would have seen. Exists
-    to test the proximity-gated-unmask premise directly, instead of assuming
-    it from the escape-never-fired correlation alone: a collision the escape
-    never reacted to could be a masked sign (the mask hypothesis), or a sign
-    never routed at all (a discovery-timing problem the mask can't fix).
+Finds the true sign nearest the collision point and checks whether the
+router had it in ``routed_sign_positions`` at run end, plus the geometry
+``_sign_evade_steer`` would have seen -- testing the proximity-gated-unmask
+premise directly rather than assuming it from the escape-never-fired
+correlation. Reports ``color_match`` when masked, so "plan correct, not
+executed in time" is separable from "discovery's colour vote was wrong".
+``lane_specs`` is used rather than ``routed_sign_positions`` because it
+includes passed signs too.
 
-    Also reports ``color_match`` when masked: whether the discovered track's
-    voted colour agrees with the true sign's. A masked-but-still-collided run
-    can mean the pass-side plan was correct and simply not executed in time
-    (no runway), or that the plan itself was wrong because discovery's colour
-    vote landed on the wrong side -- two different bugs with the same
-    symptom, so the split matters. ``lane_specs`` is used rather than
-    ``routed_sign_positions`` because it includes passed signs too, and a
-    struck sign could in principle have just been marked passed.
-
-    ``routed_sign_positions``/``lane_specs`` are BELIEVED-frame -- discovery
-    reprojects every observation through the robot's own pose estimate (see
-    ``vision_emulator.emulate_sign_observations``'s docstring), never ground
-    truth. Comparing them directly against ``struck``'s TRUE position mixes
-    two different reference frames, which is incoherent regardless of which
-    frame is "right" -- the same anti-pattern that docstring calls out and
-    was fixed for the navigation stack itself. Under the blind-mode
-    rotational-lock bug the believed pose can be 1-2+ m off true, which made
-    this read "never routed" for a sign that WAS genuinely routed and being
-    avoided inside the robot's own self-consistent frame (traced directly on
-    go_obstacles_0009: the routed track and the struck sign are the same
-    physical sign, related by the exact same rigid transform as the
-    believed/true pose gap). Transform ``struck`` into the believed frame
-    first -- using the offset between ``final_pose`` (true) and the
-    localizer's own current estimate, a stable rigid rotation for the whole
-    run -- before comparing, so both sides of every comparison below are in
-    the same frame.
+``routed_sign_positions``/``lane_specs`` are BELIEVED-frame, never ground
+truth: under the blind rotational-lock bug the believed pose can be 1-2+ m
+off, which made this read "never routed" for a sign that WAS routed and
+avoided inside the robot's own frame. ``struck`` is transformed into the
+believed frame first, using the offset between ``final_pose`` and the
+localizer's estimate, so both sides of every comparison share a frame.
     """
     signs = sign_router_module.signs_from_metadata(metadata)
     if not signs:
@@ -2455,40 +2436,24 @@ def _verdict_bucket(outcome: ScenarioOutcome, target_laps: int) -> str:
 def report_timeout_anatomy(workers: int, config: SweepConfig) -> None:
     """Where the clock actually goes, split by how each run ended.
 
-    Written for one question: the corpus is TIMEOUT-bound, not collision-bound,
-    and no counter yet says what those runs were DOING. ``escapes per lap``
-    cannot answer it -- it is a frequency, and it is also confounded, because a
-    run that survives longer earns more escapes for free.
+Written for one question: the corpus is TIMEOUT-bound, not collision-bound,
+and no counter says what those runs were DOING. ``escapes per lap`` cannot
+answer it -- it is a frequency, and confounded because a longer-lived run
+earns more escapes for free.
 
-    The two hypotheses have opposite fixes, so the report is built to separate
-    them rather than to score an arm:
+The hypotheses have opposite fixes, so this separates rather than scores:
+SPURIOUS (escape fires on signs the router routed past -- triggers cluster
+tight and low, fix is more zone work), GENUINE (real tracking error against
+a thin margin -- triggers spread and often far from any sign; lowering the
+threshold just converts escapes into collisions), and LATERAL (the outer
+wall coming into the lane on a late corner commit -- bearings near the lane
+edge, distance-to-sign large, fix is in cornering). The bearing columns
+come off the corridor ray the verdict was actually minimised over, which
+is what makes the third separable.
 
-    * SPURIOUS -- the escape keeps firing on signs the router deliberately
-      routed past. Then trigger distance-to-nearest-sign clusters tight and low,
-      and the fix is more zone work.
-    * GENUINE -- the robot really is arriving that close, from tracking error
-      against a thin plan margin. Then triggers are spread and often far from
-      any sign, and no threshold value saves you; lowering it further just
-      converts escapes into collisions.
-
-    An earlier pass answered neither, because both readings it had were taken
-    through the wrong window: the trigger clearance column is the front
-    CONE while the escape gate is ``assess_risk`` over the forward PATH
-    CORRIDOR, and distance-to-nearest-sign says a sign was near without saying
-    the sign was what the gate saw. The bearing columns close that -- they come
-    off the corridor ray the verdict was actually minimised over, so a third
-    hypothesis is now separable and, on that pass's evidence, the likely one:
-
-    * LATERAL -- the trigger is the outer wall coming into the lane on a late
-      corner commit, not a sign at all. Then bearings sit out near the lane
-      edge, distance-to-sign is large, and neither a contact-zone change nor
-      more sign-zone work touches it; the fix is in cornering.
-
-    Reads the shipped tuning rather than sweeping anything, deliberately. This
-    is a measurement of the configuration that is actually going to run, and
-    the corpus takes a long time a pass -- an arm comparison here would double
-    that while answering a question nobody has asked yet. See
-    ``adr:0055-escape-maneuver-selection``.
+Reads the shipped tuning rather than sweeping: it measures the
+configuration that will actually run. See
+``adr:0055-escape-maneuver-selection``.
     """
     scenarios = _scenarios(config)
     with ProcessPoolExecutor(max_workers=workers) as pool:
@@ -4964,49 +4929,16 @@ _SWEPT_MODES: dict[str, Callable[[float], SweepConfig]] = {
         sign_lane_planner=True,
         sign_lane_hold=v,
     ),
-    # How much of the avoidance offset the LANE carries, the carrot override
-    # still commanding the full value at the pass. This is the wall-collision
-    # lever: at 1.0 a centred sign pins the lane on clamp_lateral's floor for
-    # a whole straight. Read the SIGN column against the WALL column here --
-    # the whole question is where the two curves cross, not whether either
-    # moves (see ``adr:0051-sign-lane-planner``).
-    # Where the Obstacles centreline sits, toward the inner block. Run WITH the
-    # lane on, since that is the configuration it has to hold up in. Geometry
-    # says 0.0 (signs sit 0.10 m either side of a 1.0 m corridor's centre, so
-    # centred is symmetric); the tracker's documented outward drift says
-    # otherwise. This is the arbitration.
-    # How far out discovery may ingest an observation, BLIND with the lane on.
-    # The bottleneck: publish distance is capped at the 2.0 m default and many
-    # signs are published already inside ACTIVATION_DIST_M, so the lane never
-    # gets the runway that makes it work sighted. Watch the SIGN column:
-    # reaching further means acting on smaller, noisier bounding boxes
-    # (see MIN_RELIABLE_BBOX_HEIGHT_PX), so a gain here can be paid for in
-    # mis-placed signs deforming the path toward a hazard that is not there.
-    # Reconnaissance-lap speed cap, BLIND with the lane on. Read laps>=1 first:
-    # this exists to survive lap 1, and everything downstream is conditional on
-    # that. Then read in-time, because a slow first lap is paid for in clock --
-    # the round limit is 180 s and a clean three-lap run already uses much of
-    # it, so there is not much to spend.
-    # How much of the path ahead a lane rebuild may not move, BLIND. Targets
-    # the ramp-behind-the-chassis failure: a sign discovered 1.5 m into a
-    # corridor rebuilds a lane whose approach ramp is already behind the
-    # robot. Sighted is untouched by construction (it never rebuilds), so any
-    # movement here is genuinely a blind result.
-    # Does the escape mask cost more than it saves in BLIND? The mask withholds
-    # LIDAR returns near a ROUTED sign from the CRITICAL escape trigger, on the
-    # reasoning that the planner already has that sign handled -- true sighted,
-    # where the lane is planned a corridor in advance. In blind lap 1 the
-    # planner provably cannot handle a sign that only appeared 1.5 m away, so
-    # the mask may be suppressing the last-resort reactive layer for precisely
-    # the signs nothing else is covering. 0.0 disables the mask entirely.
-    # The middle rung against the mask trade. Read all three columns: this
-    # aims to keep mask-off's sign gain WITHOUT its wall cost, so a result that
-    # just moves collisions between the two columns has not achieved anything
-    # (see ``adr:0056-raw-and-masked-scan``).
-    # How far back a retrace runs before the robot drives forward again. Too
-    # short and it has not cleared the sign it backed away from; too long and
-    # it is spending clock and re-approaching from further out. Run with the
-    # mask off, i.e. the configuration retracing exists to make safe.
+    # Lane share of the avoidance offset (1.0 pins the lane on
+    # clamp_lateral's floor): compare SIGN against WALL (adr:0051).
+    # Obstacles centreline offset toward the inner block; run lane-on.
+    # Discovery ingest distance, BLIND lane-on: further means smaller,
+    # noisier boxes (MIN_RELIABLE_BBOX_HEIGHT_PX).
+    # Reconnaissance-lap speed cap, BLIND: read laps>=1, then in-time.
+    # How much path ahead a lane rebuild may not move, BLIND.
+    # Escape mask in BLIND: 0.0 disables it; the middle rung is the
+    # mask trade (adr:0056).
+    # Retrace distance: run with the mask off.
     "blind-retrace-dist": lambda v: SweepConfig(
         f"blind, retrace dist {v:{_FORMAT_2F}}",
         blind=True,
@@ -5269,36 +5201,25 @@ _SWEPT_MODES: dict[str, Callable[[float], SweepConfig]] = {
 """Modes that sweep one numeric knob across the values given on the CLI."""
 
 _FIXED_MODES: dict[str, list[SweepConfig]] = {
-    # The three levers a band change could buy radius with, screened as GLOBAL
-    # constants before any per-cell machinery is built.
+    # The three levers a band change could buy radius with, screened as
+    # GLOBAL constants before any per-cell machinery is built.
     #
-    # WHY THIS ORDER. Measured on the 256 corpus over the driven lane (not the
-    # centreline -- the centreline frame understates the corner cases and was
-    # wrong once already), consecutive sign pairs split into 8 cells: 4 band
-    # transitions x {same section, across a corner}, and many pairs are
-    # CROSSINGS. The tightest radius the PLAN demands between two opposite-band
-    # signs is below the chassis floor of R = 0.053 + 1.86v. So EVERY band
-    # change in the corpus demands a radius the chassis does not have at cruise
-    # speed, and the same-section case does it on a base path that is a
-    # STRAIGHT: the lane manufactures all of it (see
-    # ``adr:0049-corner-arcs-per-corridor-and-commit-distance``).
+    # WHY THIS ORDER. Measured on the 256 corpus over the driven lane: 8 cells
+    # (4 band transitions x same-section/across-corner), many pairs CROSSINGS.
+    # The tightest radius the PLAN demands is below the chassis floor of
+    # R = 0.053 + 1.86v, so every band change demands a radius the chassis
+    # lacks at cruise speed -- and the same-section case does it on a STRAIGHT
+    # base path, so the lane manufactures all of it
+    # (``adr:0049-corner-arcs-per-corridor-and-commit-distance``).
     #
-    # Three ways out, and each cell can only afford some of them:
-    #   * ramp -- start the transition earlier. Same-section crossings have room
-    #     to spend on a straight base.
-    #   * hold -- a narrower plateau returns runway between two plateaux.
-    #     Suspect: the radius barely moves, because what sets the radius is the
-    #     LATERAL to cover, not the longitudinal available. This arm exists to
-    #     confirm that null.
-    #   * corner_entry -- how much corner arc a lane borrows. At 0.50 two lanes
-    #     either side of a corner claim the SAME arc. Adjudication fixed the
-    #     double-shift; this asks whether borrowing that much arc is worth
-    #     anything at all.
+    # Three ways out: ramp (start earlier; same-section has room on a straight
+    # base), hold (narrower plateau; suspected null -- lateral to cover sets
+    # the radius, not longitudinal room), and corner_entry (how much corner arc
+    # a lane borrows; at 0.50 two lanes claim the SAME arc).
     #
-    # NOT COVERED HERE: slowing down through the band change, which is the only
-    # lever the across-corner cells can use (their arc is already at the floor
-    # and a corner cannot be made longer). There is no tunable for it -- it
-    # needs code, and this screen decides whether it is worth writing.
+    # NOT COVERED: slowing through the band change, the only lever the
+    # across-corner cells can use. There is no tunable -- it needs code, and
+    # this screen decides whether that is worth writing.
     "band-change-levers": [
         SweepConfig("shipped (control)", blind=True),
         SweepConfig("ramp 1.20 -- start earlier", blind=True, sign_lane_ramp=1.20),
@@ -5478,55 +5399,19 @@ _FIXED_MODES: dict[str, list[SweepConfig]] = {
             clear_obstacles_contact_dist=True,
         ),
     ],
-    # SLOW_DIST alone, at the SHIPPED contact threshold -- the one variable
-    # `escape-gate` above cannot isolate, because every arm there clears
-    # OBSTACLES_CONTACT_DIST and so moves the contact rung at the same time.
-    #
-    # The claim under test: SLOW_DIST = 0.25 was tuned in the pre-fix
-    # body-centred frame and never re-measured after the LIDAR-mount
-    # correction moved every forward reading 12.2 cm CLOSER. A threshold that
-    # did not move while the readings did is now effectively 12.2 cm wider
-    # than it was designed to be, and `diag_escape_mask.py --census --corpus`
-    # measures the consequence: a large share of all speed-capped ticks exist
-    # ONLY because of the correction. This is the speed-cap zone, NOT the escape
-    # gate -- the CRITICAL fraction at the RESOLVED obstacles threshold is
-    # negligible in every outcome bucket, so no CONTACT_DIST value reaches these
-    # ticks.
-    #
-    # SCREEN ON `in-time`, NOT on escapes or capped-tick share. The capped
-    # fraction is the mechanism, not the goal, and it falls by construction as
-    # the threshold drops -- reading it as the result would confirm the
-    # intervention rather than test it. Read wall collisions alongside: this
-    # trades clock against margin, and the compensated default already pays for
-    # its in-time runs with more wall collisions.
-    #
-    # 0.35 is an ANCHOR, not a candidate. It is the direction check -- if
-    # `in-time` improves going UP as well as down, the metric is not
-    # responding to this constant at all and the whole mode is noise.
-    #
-    # SHARED WITH OPEN. There is no `open_slow_dist` and no obstacles-specific
-    # override, unlike OBSTACLES_CONTACT_DIST, so a winner here is a SCREEN
-    # only -- adoption needs the 640-case Open run before it can ship.
-    #
-    # BLIND, matching `escape-gate` and `corner-steer`, so the arms compare.
-    #
-    # REFUTED: `in-time` is flat across a wide range of the threshold with NO
-    # ordering, so every perturbation "wins" by a few runs in both directions.
-    # Timeouts and wall collisions are equally flat. The capped-tick share is a
-    # correct measurement of a mechanism that does not reach the outcome;
-    # retuning this constant buys nothing, and since it is shared with Open
-    # there is no case for spending the Open run to adopt a value inside the
-    # noise band (see ``adr:0088-refuted-config-knobs``).
-    #
-    # The 0.35 ANCHOR is the wrong-direction check that makes that call safe,
-    # and it must stay. Without it the middle arms read as a clean monotone
-    # trend; with it, the two arms at OPPOSITE ends of the sweep both beat the
-    # shipped value, which is the signature of noise. Any future arm added here
-    # must keep a wrong-direction anchor for the same reason.
-    #
-    # The one ordered column is park collisions, monotone across all arms where
-    # nothing else is. Not chased: parking is separately geometry-blocked, so
-    # the gradient has nothing to buy.
+    # SLOW_DIST alone, at the SHIPPED contact threshold: the one variable
+    # `escape-gate` cannot isolate, because every arm there clears
+    # OBSTACLES_CONTACT_DIST and moves the contact rung too. SLOW_DIST = 0.25
+    # was tuned before the LIDAR-mount correction moved forward readings
+    # 12.2 cm CLOSER, so it is effectively 12.2 cm wider than designed.
+    # Screen on `in-time`, not escapes or capped-tick share (the mechanism,
+    # not the goal). 0.35 is an ANCHOR, not a candidate -- keep a
+    # wrong-direction arm so a flat metric cannot read as monotone.
+    # SHARED WITH OPEN, so a winner is a SCREEN only. BLIND, matching
+    # `escape-gate` and `corner-steer`.
+    # REFUTED: `in-time` is flat with no ordering, timeouts and wall
+    # collisions equally flat; retuning buys nothing
+    # (see ``adr:0088-refuted-config-knobs``).
     "slow-dist": [
         SweepConfig("blind, slow 0.35 (anchor, wrong way)", blind=True, slow_dist=0.35),
         SweepConfig("blind, slow 0.25 (shipped)", blind=True, slow_dist=0.25),
@@ -5711,71 +5596,40 @@ _FIXED_MODES: dict[str, list[SweepConfig]] = {
         SweepConfig("sighted, sign-aware speed ON, threshold 0.05", sign_aware_speed=True, sign_deform_speed_threshold=0.05),
         SweepConfig("sighted, sign-aware speed ON, threshold 0.10", sign_aware_speed=True, sign_deform_speed_threshold=0.10),
     ],
-    # The lane planner moves the PATH instead of the carrot, so unlike every
-    # other sign mode here the arms differ in mechanism, not magnitude. Read
-    # the wall column as carefully as the sign one: a lane is a deliberately
-    # off-centre line through a 1.0 m corridor, which is the trade the offset
-    # sweep already lost once (raising lateral_offset bought sign hits back at
-    # the price of new wall hits).
-    #
-    # Run with SIGN_LANE_CORNER_ENTRY_M at its 0.50 default (the parameter that
-    # dominates everything else here -- see its docstring; without it the whole
-    # feature is worth little). Read the in-time column, not the collision
-    # column: the override buys more three-lap finishes and loses many inside
-    # the round limit, because its depth pin holds the commanded point abeam a
-    # sign rather than letting it advance. That answer REVERSES without corner
-    # runway, where the lane cannot reach its own line unaided and the override
-    # is what rescues it -- so never read these two arms without checking which
-    # runway they ran at (see ``adr:0051-sign-lane-planner``).
-    # One arm, the shipped blind default, run for its ATTRIBUTION rather than
-    # for a comparison: with the lane shipped on, blind's remaining failure is
-    # mostly sign collisions, and the open question is how many of those the
-    # escape drove into versus how many it never got a chance to prevent. Read
-    # `escapes N/lap` and `collisions within 40 ticks` from the RESULT row, and
-    # `since_escape` per scenario with --verbose. Normalise by laps driven --
-    # raw escape totals are not comparable across arms.
-    #
-    # The `sign-mask` split in the same RESULT row answers WHY: some struck signs
-    # were already in `routed_sign_positions` (masked from the CRITICAL trigger,
-    # so the proximity-gated-unmask idea can plausibly reach them) but many were
-    # never routed at all (a discovery/routing gap upstream of the mask --
-    # unmasking changes nothing for these). So the mask is a real, sizeable
-    # lever, but not the majority of the remaining failure (see
-    # ``adr:0056-raw-and-masked-scan``).
+    # The lane planner moves the PATH, not the carrot, so the arms differ in
+    # mechanism, not magnitude. Read the wall column as carefully as the sign
+    # one: a lane is a deliberately off-centre line through a 1.0 m corridor,
+    # the trade the offset sweep already lost once.
+    # Run with SIGN_LANE_CORNER_ENTRY_M at its 0.50 default (it dominates
+    # everything else here). Read in-time, not collisions: the override buys
+    # more three-lap finishes and loses many inside the limit, because its
+    # depth pin holds the commanded point abeam a sign. That REVERSES without
+    # corner runway, so check the runway before comparing (adr:0051).
+    # The shipped blind default arm is for ATTRIBUTION: escapes N/lap and
+    # collisions within 40 ticks, normalised by laps. The sign-mask split
+    # answers why: some struck signs were masked, many never routed at all
+    # (adr:0056-raw-and-masked-scan).
     "blind-arc": [
         SweepConfig("blind, shipped defaults (lane ON)", blind=True),
     ],
-    # The two arms `yaw-screen` picked out, on a FULL scorecard. That screen
-    # reports sign-collisions ONLY, and a single column has produced a wrong
-    # conclusion here twice -- SKIP_UNSATISFIABLE and SPLIT_OVERLAP each cleared
-    # one and lost everything else.
-    #
-    # It also refuted the premise they were screened under. Pass yaw is
-    # corner-concentrated, but REDUCING it buys nothing: the lookahead arm cut
-    # yaw and path-heading while sign-collisions barely moved. These two cut
-    # collisions while leaving yaw alone or slightly worse, so whatever they do,
-    # it is not via pass yaw. Do not re-derive the corner-exit story from the
-    # yaw correlation -- arc radius is refuted outright (see
-    # ``adr:0052-pursuit-target-selection``).
-    #
-    # steer-rate raises a demand the real actuator has to meet, and the
-    # understeer is invisible here, so treat a win as sim-only until a round
-    # says otherwise. sign-aware speed slows near EVERY sign, so in-time is the
-    # column it is most likely to lose on.
-    # Does the shipped corner tie-break survive the sensors the robot has?
-    #
-    # Every corpus number behind SIGN_LANE_DEPTH_CONSISTENT_CORRIDOR was taken
-    # on PERFECT sensing, because this script never passed sensor_errors at all.
-    # The fix decides a corner by which face a sign's DEPTH lies along, and it
-    # reads that depth through the pose estimate -- so a yaw bias or a drifting
-    # IMU attacks the input the whole mechanism rests on. A 0.03 rad bias at
-    # 1.5 m is ~4.5 cm of lateral error, against corner geometry where the
-    # decision turns on millimetres of overshoot.
-    #
-    # Four arms, not two: the fix has to be judged against ITS OWN control under
-    # the same sensing, or the sensor cost and the fix's gain are read off the
-    # same number. Perfect-sensing arms reproduce the shipped baseline as a
-    # check that nothing else moved.
+    # The two arms `yaw-screen` picked, on a FULL scorecard: that screen
+    # reports sign-collisions only, and one column has produced a wrong
+    # conclusion here twice (SKIP_UNSATISFIABLE and SPLIT_OVERLAP each cleared
+    # one and lost everything else).
+    # It also refuted the premise: pass yaw is corner-concentrated, but
+    # REDUCING it buys nothing -- the lookahead arm cut yaw and path-heading
+    # while sign-collisions barely moved. These cut collisions while leaving
+    # yaw alone or slightly worse, so it is not via pass yaw. Do not re-derive
+    # the corner-exit story from the correlation; arc radius is refuted
+    # (adr:0052).
+    # steer-rate demands what the real actuator must meet and the understeer
+    # is invisible here: treat a win as sim-only until a round says otherwise.
+    # sign-aware speed slows near EVERY sign, so in-time is where it loses.
+    # Does the shipped corner tie-break survive real sensors? Every corpus
+    # number behind SIGN_LANE_DEPTH_CONSISTENT_CORRIDOR came from PERFECT
+    # sensing -- a 0.03 rad yaw bias at 1.5 m is ~4.5 cm lateral against a
+    # decision that turns on millimetres. Four arms, not two: judge the fix
+    # against its own control under the same sensing.
     "sensor-real": [
         SweepConfig("perfect sensing, depth OFF", blind=True, sign_lane_depth_consistent_corridor=False),
         SweepConfig("perfect sensing, depth ON", blind=True, sign_lane_depth_consistent_corridor=True),

@@ -1,48 +1,23 @@
 r"""Is the steering TARGET ahead of the robot along the loop, or behind it?
 
-Recorded evening rounds turned around mid-lap and drove back the way they came,
-at POSITIVE commanded speed, with ``waypoint_index`` frozen and every
-backward-index guard reading clean (adr:0052-pursuit-target-selection).
+Recorded evening rounds turned around mid-lap at POSITIVE commanded speed,
+with ``waypoint_index`` frozen and every backward-index guard clean
+(adr:0052-pursuit-target-selection). The hypothesis: ``select_target_point``
+searches forward around the closed loop and returns the first candidate that
+is ahead in the chassis frame and at least ``lookahead_distance`` away; once
+the chassis has rotated toward where it came from, the search walks past the
+just-behind waypoints into path ALREADY DRIVEN, and pure pursuit tracks it
+backwards with small heading error and small crosstrack.
 
-Hypothesis under test: ``WaypointController.select_target_point`` searches
-FORWARD from ``waypoint_index`` around the whole closed loop and returns the
-first candidate that is (a) ahead of the chassis in its local frame and (b) at
-least ``lookahead_distance`` away. On a closed loop, once the chassis has
-rotated toward the way it came, the waypoints just after the index read BEHIND
-the chassis and get skipped, and the search keeps walking until it reaches the
-stretch of path the robot ALREADY DROVE -- which is in front of the chassis and
-therefore accepted. Pure pursuit then tracks the loop backwards, happily, with
-a small heading error and a small crosstrack.
-
-Measured here WITHOUT reconstructing the path, so no corridor-width/rotation
-belief is needed: bearing about the track centre is a monotone proxy for
-along-path progress on this circuit (the same measure
-``diag_bag_reverse_lap.py`` uses).
-
-Per tick:
-
-* ``theta_robot``  = bearing of the pose about the track centre
-* ``theta_target`` = bearing of the logged ``steer_target`` about the same
-* ``lead``         = wrap(theta_target - theta_robot) * travel_sign, in
-  degrees. POSITIVE = the target is ahead along the intended lap direction;
-  NEGATIVE = the target sits on path the robot has already driven.
-
-``travel_sign`` is the direction the PLANNED PATH runs, derived from the bag
-itself: the net bearing change accumulated across exactly those ticks where
-``waypoint_index`` ADVANCED. It is never taken from the direction estimator
-(itself a suspect in this family of failures), and never from the early
-trajectory (a start manoeuvre can sweep the bearing the wrong way and flip the
-whole measurement). Index-advancing ticks are by construction the stretches where the
-robot really was making along-path progress, so they define the intended
-direction even on a run that spends most of its time going the wrong way. The
-adopted ``direction`` is printed alongside purely as a cross-check.
-
-The reversal window is found the established way: the deepest DRAWDOWN from the
-running maximum of signed unwrapped progress. Instantaneous wrong-way arcs read
-zero on these runs; only cumulative drawdown sees the reversal.
-
-Stats are reported inside the drawdown window and outside it, so a clean
-control run can be carried through the same query.
+Measured without reconstructing the path: bearing about the track centre is a
+monotone proxy for along-path progress. Per tick, ``lead`` is
+wrap(theta_target - theta_robot) * travel_sign in degrees (positive = target
+ahead along the intended lap direction). ``travel_sign`` comes from the bag
+itself -- net bearing change across ticks where ``waypoint_index`` ADVANCED --
+never from the direction estimator or the early trajectory. The reversal
+window is the deepest drawdown from the running maximum of signed progress;
+stats are reported inside and outside it so a clean control run goes through
+the same query.
 
 Usage::
 

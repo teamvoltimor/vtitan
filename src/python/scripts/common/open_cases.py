@@ -59,33 +59,16 @@ BALANCED_128_SIZE = 128
 def balanced_128_cases(*, seed: int = 0) -> list[tuple[tuple[int, ...], Section, Direction, int]]:
     """128 cases covering every layout/section/direction, with the start cell VARIED.
 
-    The historical ``open128`` corpus is this same 128-combo grid with
-    ``start_cell`` pinned to **0**, which ``start_cells`` documents as "always
-    the cell hard against the outer wall" -- one fixed spawn, never varied. That
-    is the wrong constant to freeze: a blind robot's opening readings depend on
-    where across the corridor it begins, and those readings are the input to
-    corridor-width estimation and to the side ranges the direction estimator
-    votes on. Every Open pass rate recorded against the old ``open128`` corpus
-    was measured against that single spawn; see
-    ``adr:0087-test-methodology``.
-
-    The full space is 640 because each combo admits **six** legal cells in a wide
-    corridor and **four** in a narrow one. Sampling 128 uniformly from those 640
-    (what ``diag_open_ab`` did) does cover cells, but leaves layout/section
-    coverage to chance, so two runs at different seeds are not comparable
-    scenario-for-scenario.
-
-    This keeps the grid complete AND varies the cell: one case per combo, so the
-    count stays 128 and every layout/section/direction still appears exactly
-    once, while the cell is assigned round-robin per cell-count class. The combo
-    order is shuffled before assignment purely to decorrelate the cell from
-    section/direction/layout -- without it, cell would track enumeration order
-    and reintroduce a systematic bias of a different shape.
-
-    Deterministic for a given ``seed``: the same seed always yields the same 128
-    scenarios, so arms remain comparable. Varying the seed draws an independent
-    balanced corpus, which is the honest way to check a result is not an artefact
-    of one spawn assignment.
+The historical ``open128`` corpus pinned ``start_cell`` to 0 ("always the
+cell hard against the outer wall"), which is the wrong constant to freeze: a
+blind robot's opening readings depend on where across the corridor it starts.
+The full space is 640 (six legal cells in a wide corridor, four in a narrow
+one); sampling 128 uniformly from it leaves layout/section coverage to chance,
+so this keeps the grid complete AND varies the cell: one case per combo,
+round-robin per cell-count class, with the combo order shuffled to decorrelate
+cell from section/direction/layout. Deterministic for a given ``seed``, so
+arms remain comparable; varying the seed draws an independent balanced
+corpus. See ``adr:0087-test-methodology``.
     """
     combos: list[tuple[tuple[int, ...], Section, Direction, int]] = []
     for widths in itertools.product((NARROW_MM, WIDE_MM), repeat=len(SIDES)):

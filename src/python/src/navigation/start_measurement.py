@@ -1,30 +1,18 @@
 """Measure where the robot actually is, instead of assuming where it was put.
 
-``start_conditions.start_pose`` computes a starting pose from geometry alone:
-the corridor centreline, at the middle of the mat's side. Nothing measures it,
-so it is an assertion about the operator's placement rather than an observation
-of it -- and the assertion is wrong even when it is close. The marked starting
-square spans one metre along the corridor, split into two half-metre cells
-centred at 1.25 and 1.75, so the assumed 1.5 sits exactly on the boundary
-between them: the one along-corridor position the robot can never legally
-occupy.
+``start_conditions.start_pose`` asserts a pose from geometry -- the corridor
+centreline, at the middle of the mat's side -- and the assertion is wrong even
+when close: the marked square spans one metre, split into half-metre cells
+centred at 1.25 and 1.75, so the assumed 1.5 is the one along-corridor position
+the robot can never legally occupy. The localizer's search is local, so it can
+never discover an error that size.
 
-Nothing downstream can discover a starting error the localizer is not looking
-for -- its search is local (see
-:class:`~src.navigation.localization.LidarLocalizer`), so an error of that size
-is permanently outside its reach.
-
-The scan already contains the answer. With the chassis aligned to the corridor,
-the four cardinal rays give the distance to the wall ahead, the wall behind and
-each side, and those *are* the position, expressed relative to the corridor the
-robot is standing in.
-
-Which side of the mat the robot is on is neither knowable nor needed: with equal
-corridors the track is symmetric under 90 degree rotation, so the four candidate
-sides score identically on any scan, and the robot declares its own starting
-section anyway (see ``start_conditions``' module docstring). What is knowable,
-and what actually matters, is how far along that corridor it stands and how far
-it has before the corner it is driving at.
+The scan already contains the answer: with the chassis aligned, the four
+cardinal rays give the distance to the walls ahead, behind and each side --
+that IS the position, relative to the corridor. Which side of the mat is
+neither knowable nor needed (the track is symmetric under 90 degree rotation,
+and the robot declares its own starting section); what matters is how far
+along the corridor it stands and how far to the corner.
 
 Measured rationale: ``adr:0053-direction-inference-and-start-pose``.
 """

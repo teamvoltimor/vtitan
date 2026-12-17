@@ -86,34 +86,26 @@ class PassSideScorer:
     def _check_pass_side_violation(self, state: AckermannState) -> list[int] | None:
         """Return offending sign indices if the run must stop for a wrong-side pass.
 
-        Implements the rule as Appendix A section 5 defines it, NOT a proxy for
-        it. The offence is completing a crossing of the sign's RADIUS -- "the
-        line that goes from the interior wall to the exterior wall ... and where
-        the traffic sign is located" -- while on the forbidden side. Until that
-        line is fully crossed the round is explicitly NOT stopped: "a threshold
-        exists that can be used by the vehicle to recognize the fault state and
-        fix the behaviour".
+Implements the rule as Appendix A section 5 defines it, NOT a proxy. The
+offence is completing a crossing of the sign's RADIUS -- the line from
+interior to exterior wall through the sign -- while on the forbidden side.
+Until it is fully crossed the round is explicitly NOT stopped: "a threshold
+exists that can be used ... to recognize the fault state and fix the
+behaviour".
 
-        This replaces a closest-approach test (engage at 0.60 m, score on
-        receding past 0.75 m, side taken from the nearest point). That proxy
-        FORBADE RECOVERY BY CONSTRUCTION: a chassis that strayed to the wrong
-        side and corrected before reaching the line was scored as offending,
-        which is legal driving under the rules and is the one recovery the rules
-        go out of their way to permit. No detect-and-correct behaviour can be
-        developed against a scorer that fails it.
+This replaces a closest-approach test (engage at 0.60 m, score on receding
+past 0.75 m), which FORBADE RECOVERY BY CONSTRUCTION: a chassis that strayed
+and corrected before reaching the line was scored as offending, though the
+rules permit exactly that recovery.
 
-        "Completely crosses" is a FOOTPRINT test, so it uses the oriented
-        chassis rectangle rather than the centre point -- the round survives
-        until the last corner is past the line.
+"Completely crosses" is a FOOTPRINT test, so it uses the oriented chassis
+rectangle; the round survives until the last corner is past the line.
 
-        Scored from the TRUE layout and the TRUE pose, the same way
-        ``_classify_collision`` uses true geometry -- deliberately not from
-        ``SignRouter.wrong_side_violations``, which is computed in the believed
-        frame from discovered colours and so conflates where the chassis drove
-        with what the robot thinks it saw. That record is still kept as a
-        measure of discovery quality. It just must not be what ends a run.
-
-        Returns ``None`` when no violation has occurred this tick.
+Scored from the TRUE layout and pose, like ``_classify_collision`` --
+deliberately not from ``SignRouter.wrong_side_violations``, which is
+believed-frame and conflates where the chassis drove with what the robot saw.
+That record stays as a discovery-quality measure. Returns ``None`` when no
+violation occurred this tick.
         """
         if not self._true_signs:
             return None
@@ -186,35 +178,25 @@ class PassSideScorer:
     def _check_reverse_run_violation(self, state: AckermannState, step: int) -> bool:
         """Has the vehicle driven opposite the round direction past its allowance?
 
-        Rule 9.21: the vehicle may drive against the round direction "for two
-        sections only: the section where the direction was changed and the
-        neighbouring section". Appendix A cases 4 and 5 make the boundary
-        explicit -- going COMPLETELY out of the neighbouring section that way
-        "will lead to the immediate stop of the round", while a projection only
-        PARTLY into the next one does not.
+Rule 9.21: the vehicle may drive against the round direction "for two
+sections only: the section where the direction was changed and the
+neighbouring section". Appendix A cases 4-5: going COMPLETELY out of the
+neighbouring section that way stops the round immediately; a partial
+projection does not.
 
-        Modelled here because the simulator otherwise scores exactly one
-        round-end condition (the wrong-side pass) and would grade an illegal
-        round as a clean one. Escapes and U-turns reverse the chassis routinely
-        -- 11 of 256 runs register a U-turn -- so every escape tuning decision
-        has been made against a judge that forgives this. Same class of gap as
-        the pass-side scorer, which agreed with the router's own mistake.
+Modelled because the simulator otherwise scores exactly one round-end
+condition (wrong-side pass) and would grade an illegal round as clean;
+escapes and U-turns reverse routinely (11 of 256 runs register one).
 
-        Direction of travel is taken from the VELOCITY, not the heading, so
-        driving back-to-front is not itself an offence: rules p38 case 6 allows
-        it outright as long as the vehicle is being moved in the round
-        direction.
+Direction of travel is taken from VELOCITY, not heading: rules p38 case 6
+allows driving back-to-front in the round direction.
 
-        Simplifications, stated rather than hidden:
-
-        * The origin is the section the chassis is in when it starts moving
-          opposite. The rules say that for a change made ON a border it is the
-          FORWARD section; here a border straddle resolves to whichever section
-          ``corridor_for_position`` reports for the centre.
-        * Case 5 (several direction changes) says the allowance is measured
-          from the change CLOSEST TO THE FINISH. This keeps the first origin
-          until the chassis travels in the round direction again, which is
-          equal or stricter, never more permissive.
+Simplifications, stated rather than hidden: the origin is the section the
+chassis is in when it starts moving opposite (a border straddle resolves to
+``corridor_for_position`` of the centre, whereas the rules use the FORWARD
+section), and case 5's "closest to the finish" origin is approximated by
+keeping the first origin until it travels round again (equal or stricter,
+never more permissive).
         """
         if self._start.direction is None:
             return False

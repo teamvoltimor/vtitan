@@ -1377,66 +1377,22 @@ class CoreNavigator(EscapeRecovery):
 
         raw_wp = self._waypoints[self._waypoint_index]
 
-        # Advance past any waypoint the robot has already gone by — not just
-        # one it happens to pass within waypoint_threshold of. A robot that
-        # starts somewhere other than exactly on the planned centerline (e.g.
-        # anywhere in an official starting zone) can curve past a waypoint
-        # without ever entering that radius; left un-advanced, the lookahead
-        # search below keeps re-targeting that same, increasingly stale point
-        # long after the robot has passed it. Once far enough away, that
-        # stale point can itself satisfy the search's lookahead-distance test
-        # and get selected as the steering target even though it's now behind
-        # the robot, spiraling the heading around to chase a point it already
-        # passed instead of the path ahead.
-        #
-        # The comparison wraps around the seam, so the *last* waypoint gets the
-        # same pass-by rescue as every other one. It used to stop at
-        # ``index + 1 < len``, which left entering a MAIN_LOOP_REACHED_DISTANCE_M
-        # circle as the only way past the final point - and a robot running
-        # wider than that radius never gets past it, never wraps, and so never
-        # completes a lap no matter how many times it drives the loop. On a
-        # counterclockwise round, crosstrack stayed wider than the reached
-        # radius, the index froze on the last waypoint, and the lap count never
-        # moved while the robot kept circling. Advancing to ``len(waypoints)``
-        # here is the
-        # same state reaching the last waypoint produces, and the wrap branch
-        # at the top of the next tick is what turns it into a counted lap.
-        # Obstacles-only extension: also advance past a waypoint that reads as
-        # BEHIND the chassis in its own local frame (the same ahead/behind
-        # test select_target_point uses), not just one where the next
-        # waypoint tests strictly closer. A robot cutting a corner sharply
-        # enough -- more steering authority than the polyline's spacing
-        # assumed when it was generated -- can leave BOTH the current and the
-        # next waypoint reading as farther away every tick (neither test
-        # closes), even though local-frame ahead/behind already correctly
-        # shows the chassis has swept past them. Left unrescued the index
-        # freezes, select_target_point's own forward search starts from that
-        # stale point and returns a distant "ahead" candidate the actual
-        # (chord-cutting) trajectory never converges toward, and the chassis
-        # clips the wall still chasing it -- root-caused on hardware under the
-        # `wideonly` (85 deg steering) profile, subset64.
-        # Gated on sign_router presence (None for Open Challenge -- see
-        # STALE_TARGET_RESCUE's docstring) and its own toggle, so Open
-        # Challenge's waypoint-advance pipeline is untouched byte-for-byte.
-        # ADVANCE_PAST_PASSED_WAYPOINT lifts the Obstacles-only gate above, on
-        # hardware evidence that Open hits the identical failure the paragraph
-        # describes: the index froze on a waypoint the chassis had swept past,
-        # and pure pursuit -- correctly, for a target now behind and to the
-        # right -- turned to go back for it, ending perpendicular to the
-        # corridor with forward clearance collapsing into the wall. The index
-        # then jumped again once the overshoot was unrecoverable. See
-        # ``adr:0052-pursuit-target-selection``.
-        #
-        # The distance test cannot catch this by construction: overshoot a
-        # waypoint and BOTH it and its successor recede every tick, so
-        # `next_closer` never closes and the only remaining exit is entering a
-        # reached-radius circle the chassis has already left behind.
-        #
-        # Separate flag rather than reusing STALE_TARGET_RESCUE: that one is
-        # namespaced under sign_router, did not hold on Obstacles, and carries
-        # the sign_router presence check that makes it structurally unavailable
-        # to Open. Same geometry, different challenge, different evidence -- so
-        # a different switch.
+        # Advance past any waypoint the robot has already gone by, not just one
+        # it passes within waypoint_threshold of: a robot starting off the
+        # centerline can curve past a waypoint without entering that radius, and
+        # the lookahead search then keeps re-targeting the stale point -- which
+        # can itself satisfy the lookahead-distance test and spiral the heading.
+        # The comparison wraps the seam so the last waypoint gets the same
+        # rescue; it used to stop at index + 1 < len, leaving a
+        # MAIN_LOOP_REACHED_DISTANCE_M circle as the only way past the final
+        # point (a wider-running robot never wrapped and never counted a lap).
+        # Obstacles-only extension: also advance when the waypoint reads BEHIND
+        # the chassis in its local frame (the test select_target_point uses).
+        # Gated on sign_router presence and its toggle; ADVANCE_PAST_PASSED_WAYPOINT
+        # lifts that gate on hardware evidence that Open hits the same failure.
+        # A separate flag from STALE_TARGET_RESCUE because that one is namespaced
+        # under sign_router and structurally unavailable to Open -- same
+        # geometry, different evidence. See ``adr:0052-pursuit-target-selection``.
         rescue_behind = (self._sign_router is not None and self._tuning.sign_router.stale_target_rescue) or (
             self._tuning.waypoints.advance_past_passed_waypoint
         )

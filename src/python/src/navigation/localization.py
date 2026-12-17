@@ -282,35 +282,23 @@ class LidarLocalizer:
     ) -> float:
         """Mean clipped squared residual (m^2) at one pose, over real returns only.
 
-        Deliberately not the search's own cost. ``sanitize_lidar_ranges``
-        substitutes max range for every no-return ray, and on hardware that is a
-        large share of the sweep -- rays carrying no information about where the
-        robot is, each contributing a full clipped residual whatever the pose.
-        Included, they add a large offset that swamps the very difference this
-        number exists to detect. See
-        ``adr:0084-localizer-divergence-and-relocalization``.
+Deliberately not the search's own cost: ``sanitize_lidar_ranges`` substitutes
+max range for no-return rays, which on hardware is a large share of the sweep
+and adds a constant offset that would swamp the difference this number
+detects. The search's cost is left alone -- it compares candidates on one
+sweep, where a constant cancels; this is compared against an absolute
+threshold, where it does not.
 
-        The search's cost is left alone. It only ever compares candidates
-        against each other on one sweep, where a constant offset cancels; this
-        one is compared against an absolute threshold, where it does not.
+The same argument applies at the other end: a ray returning from the chassis
+itself is finite, and with the wall metres away its residual clips to the
+maximum. Measured over 401 sweeps per scenario, 6.8-7.0% of rays sit below the
+sensor's minimum range; excluding them took the cost from 0.00776 to 0.00222
+(Open) and 0.01142 to 0.00650 (Obstacles), against a pure-noise floor of
+0.0009. With them, a believed pose that wanders 8-15 cm read 0.00988 --
+almost exactly the 0.00973 of an exact pose -- so the pose error was buried
+under rays measuring the robot's own body.
 
-        The SAME argument applies at the other end of the range and was missing
-        there for as long as this filter has existed. A ray that comes back from
-        the chassis itself is finite, so it passed this filter, and with the
-        wall metres away its residual clips to the maximum -- a full penalty,
-        every tick, wherever the robot is. MEASURED over 401 sweeps per
-        scenario, recomputing this exact cost with and without them: 6.8-7.0% of
-        rays sit below the sensor's own minimum range, and excluding them takes
-        the cost from 0.00776 to 0.00222 on an Open fixture and from 0.01142 to
-        0.00650 on an Obstacles one. Against a pure-noise floor of 0.0009 that
-        is the difference between eight times the floor and two and a half.
-
-        What that offset was hiding is the whole point of this number. In a
-        blind Obstacles run with a CORRECT wall model, the believed pose wanders
-        8-15 cm while this cost reads 0.00988 -- against 0.00973 with the pose
-        exact, and a relocalization threshold of 0.03. The pose error was never
-        a tenth of the signal; it was buried under rays that measure the robot's
-        own body.
+See ``adr:0084-localizer-divergence-and-relocalization``.
         """
         informative = (ranges < RobotSpecs.LIDAR_MAX_RANGE) & (ranges > RobotSpecs.LIDAR_MIN_RANGE)
         if not informative.any():
@@ -328,33 +316,22 @@ class LidarLocalizer:
     def _model_can_be_matched(self) -> bool:
         """Can a scan pick ONE pose out of this wall model, or only a set of four?
 
-        The global search resolves an absolute position by scoring candidates
-        across the whole track. That is only a well-posed question when the
-        believed corridors differ: with all four the same width the free space
-        is 4-fold rotationally symmetric about the track centre, and each
-        quarter-turn copy of the true pose explains the scan exactly as well.
-        The search then returns whichever near-tie the arithmetic reaches first.
+The global search is only well-posed when the believed corridors differ: with
+all four the same width the free space is 4-fold rotationally symmetric about
+the track centre, and each quarter-turn copy explains the scan equally well,
+so the search returns whichever near-tie comes first.
 
-        MEASURED on run_20260915_140358, an Obstacles round, which fixes all
-        four corridors at 1000 mm: the estimate was teleported from (1.5, 0.1)
-        to (1.75, 2.93) -- the 180 degree copy about the centre (1.5, 1.5) --
-        and its yaw flipped by 179 degrees. On the same round, two winners
-        1.96 m apart scored within 0.4% of one another, and a 1.37 m pair
-        recurred on five separate scans. Those are not noise; they are the
-        symmetry answering.
+MEASURED on run_20260915_140358 (Obstacles, all corridors 1000 mm): the
+estimate teleported from (1.5, 0.1) to (1.75, 2.93) -- the 180 degree copy
+about (1.5, 1.5) -- with yaw flipped by 179 degrees. Two winners 1.96 m apart
+scored within 0.4% of each other, recurring on five scans.
 
-        This is deliberately NOT a check on the phase or the challenge. The bay
-        is where it was found, because the parking lot is the one feature that
-        would break the symmetry and it is absent from the wall model, but the
-        defect belongs to the geometry and the guard belongs with the geometry.
-        It also means the localizer needs nothing from the navigator: the
-        gateway calls it from the LIDAR callback and does not know the phase.
-
-        The rescue this search exists for is preserved. On run_20260907_205830,
-        the Open round whose estimate was lost for 48 s, the believed widths
-        differ by 0.40 m for 91% of ticks, from t=7.5s -- the remaining 9% are
-        the opening ticks before any width has been estimated, where the model
-        genuinely is symmetric and a global answer would be a guess.
+This is deliberately NOT a check on the phase or challenge: the bay is where
+it was found (the parking lot is the one feature that breaks the symmetry and
+it is absent from the wall model), but the defect belongs to the geometry. The
+rescue is preserved: on run_20260907_205830 the believed widths differed by
+0.40 m for 91% of ticks from t=7.5s; the remaining 9% are the opening ticks
+before any width estimate.
         """
         return self._walls.geometry.width_spread_m >= self._relocalize_min_width_spread_m
 

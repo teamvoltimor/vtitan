@@ -1,35 +1,22 @@
 """Drive along a corridor without a map, a plan, or a travel direction.
 
-There is a gap at the start of a blind round: the robot cannot follow a planned
-path until it knows which way round the loop it is going
+There is a gap at the start of a blind round: the robot cannot follow a
+planned path until it knows which way round the loop it is going
 (:mod:`src.navigation.direction_estimator`), and it cannot learn that without
-driving. Something has to move the robot in between.
+driving. Following the corridor needs none of the missing information -- both
+walls are visible, so steering to sit between them is purely reactive. It is
+deliberately not a fallback for a lost robot: it holds the corridor for the
+metre or so before the direction resolves, then hands over to the real path.
+Starting on the assumed direction instead does not work: the path for the
+wrong direction runs the opposite way down the same corridor, so its lookahead
+point is *behind* the robot and pure pursuit turns it around inside it.
 
-Following the corridor needs none of the missing information. Both walls are
-visible, so steering to sit between them is purely reactive -- no position, no
-layout, no direction. It is deliberately not a fallback for a lost robot: it
-holds the corridor for the metre or so before the direction resolves, and then
-hands over to the real path.
-
-Starting on the assumed direction instead does not work. The path for the wrong
-direction runs the opposite way down the same corridor, so its lookahead point
-is *behind* the robot and pure pursuit turns it around inside the corridor.
-
-Tried and reverted: a dead zone on the turn-below's ``left > right``
-comparison, holding straight instead of committing to a side when the two were
-within a few centimetres -- meant to filter the occasional noisy scan that
-steers the wrong way for a tick before the direction estimator's own (much
-stricter, 5-vote) test corrects it. Even sized to real LIDAR noise it regressed
-multiple blind Open Challenge fixtures into the round limit or stuck
-oscillating near a corner: in a narrow corridor the asymmetry signal grows
-slowly approaching a turn, so any dead zone here eats into the same margin the
-deadlock-avoidance back-off branch below depends on, disproportionately to the
-noise it was filtering. The wrong-side steer this was meant to fix is now
-largely absorbed by :mod:`src.navigation.core_navigator`'s heading-aware
-``replace_path`` reseek instead (a bad blind-phase guess gets a correctly-sized
-correction once the direction estimator settles, rather than an oversized
-one) -- do not re-attempt a dead zone here without re-measuring against the
-full Open Challenge sim battery, not just the fixture that motivated it. See
+Tried and reverted: a dead zone on the ``left > right`` comparison. Even sized
+to real LIDAR noise it regressed blind Open fixtures into the round limit or
+stuck oscillation, eating the margin the deadlock back-off depends on. The
+wrong-side steer is now largely absorbed by core_navigator's heading-aware
+``replace_path`` reseek -- do not re-attempt a dead zone without re-measuring
+against the full Open Challenge sim battery. See
 ``adr:0057-blind-corridor-follower-and-width``.
 """
 

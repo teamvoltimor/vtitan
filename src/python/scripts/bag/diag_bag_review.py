@@ -1,29 +1,17 @@
 """Review a race bag: start measurement, slowdowns, wall proximity, recovery.
 
-Prints, for one bag:
+Prints what the start measurement read versus the assumption it replaced,
+where the robot slowed (attributed to the smaller of clearance and heading,
+not guessed), and how close it came to a wall. ``--stats`` adds a min-range
+histogram, steer sign-flip rate, crosstrack/angle_error percentiles and an
+open-path clearance check. ``--center-bias`` computes the lateral offset from
+the OUTER wall relative to the believed corridor width, and needs that run's
+width belief (``--widths north=1.0,south=0.6,...``).
 
-  * What the start measurement read, and how far it sat from the assumption it
-    replaced.
-  * Where the robot slowed and why, by attributing each commanded speed to the
-    limiter that produced it (clearance vs heading), alongside the clearance
-    and risk at that tick. The reported cause of a slowdown is the smaller of
-    the two limiters, not a guess.
-  * How close it came to a wall, and what it was doing at the closest ticks.
-
-``--stats`` adds a min_lidar_range histogram, steer sign-flip rate, crosstrack/
-angle_error percentiles and an open-path clearance-limiting check.
-
-``--center-bias`` computes, per corridor, the lateral offset from the OUTER
-wall relative to the believed corridor width -- i.e. whether the path centres
-itself or drifts toward one wall. It needs the per-corridor width belief the run
-used, passed via ``--widths north=1.0,south=0.6,east=1.0,west=0.6`` (there is no
-run-agnostic default -- the belief is whatever that specific run settled on).
-
-This tool is the offline half of the round-recording pipeline; see
-adr:0071-round-recording-mcap.
+The offline half of the round-recording pipeline; see adr:0071-round-recording-mcap.
 
 Usage:
-    pixi run -e dev python scripts/bag/diag_bag_review.py data/live/runs/run_XXXXXXXX_XXXXXX
+    pixi run -e dev python scripts/bag/diag_bag_review.py RUN_DIR
     pixi run -e dev python scripts/bag/diag_bag_review.py RUN_DIR --stats
     pixi run -e dev python scripts/bag/diag_bag_review.py RUN_DIR --center-bias \
         --widths north=1.0,south=0.6,east=1.0,west=0.6

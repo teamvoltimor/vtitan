@@ -66,3 +66,24 @@ Everything else -- the full Step control flow, the whole escape/stuck
 recovery subsystem, SignRouter integration including the pass-side lane
 planner, ReplacePath's nearest-waypoint reseek, ReplaceSignRouter,
 SetTravelDirection and Reset -- is ported faithfully.
+
+## Corner latch
+
+`CornerLatch` is a sticky version of the corner-turn preview.
+`trackmodel.PathTurnAhead` is a PREVIEW: it measures the heading change the
+path makes within CornerPreviewDistanceM ahead of the current waypoint. That
+makes it a leading signal on approach, which is what
+WaypointController.SelectLookahead wants, and it means the signal decays to
+zero as the chassis enters the arc because the preview window slides past the
+corner the chassis is now inside (see adr:0052-pursuit-target-selection).
+
+Thresholding that decaying signal un-arms the short lookahead mid-turn. The
+other two demands cannot cover the gap: crosstrack error is measured against
+the planned path and stays small while the chassis is ON the path but
+POINTING off it, and signAhead is an Obstacles-only boolean.
+
+Latching on elapsed time or on a waypoint count would both be proxies. The
+honest release condition is the one the preview itself stated: it said the
+path turns by previewed radians, so hold until the chassis has actually
+turned that much. A turn tighter or slower than planned then holds the
+lookahead for exactly as long as it really takes, not for a guessed budget.

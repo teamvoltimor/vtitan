@@ -1,62 +1,30 @@
 """A sign map that assigns evidence to the RULEBOOK's cells instead of clustering freely.
 
-``ObservedSignMap`` tracks whatever the camera reports and tries to decide, from
-position alone, which reports describe the same pillar. That question is not
-answerable here: the believed position carries enough error that two DISTINCT
-legal pillars sitting close together cannot be told apart, so the map invents
-pillars, with roughly half of all believed positions matching no legal cell at
-all, and that single defect costs half the sample of every geometric
-measurement this project makes.
+``ObservedSignMap`` tries to decide from position alone which reports describe
+the same pillar, and that is not answerable: believed-position error makes two
+distinct legal pillars inseparable, so the map invents pillars -- roughly half
+of all believed positions match no legal cell -- and that costs half the sample
+of every geometric measurement. Four publication-time repairs all failed for
+the same reason (position-keyed merging, lattice quantisation, a cardinality
+cap); measurements in ``adr:0058-sign-discovery-range-and-barrier-belief``.
 
-FOUR attempts to repair it at PUBLICATION time are on file and all failed,
-because each one still had to answer "is this the same object" from position:
+This asks a different question. The rulebook says a pillar stands on one of 24
+legal cells (six per section, 0.4 m from either wall, at 1.0/1.5/2.0 m) and a
+section holds AT MOST TWO. So it is a CONSTRAINED ASSIGNMENT: which two of six
+cells does each section's evidence support? Evidence accumulates per cell and
+the assignment is recomputed every tick -- the axis the cardinality cap could
+not move. Measured over the bag corpus: much lower worst peak believed count,
+no runs over the physical max, no re-points or colour flips while COMMITTED.
 
-* position-keyed merging, two variants: measured worse than baseline;
-* ``SNAP_TO_LATTICE_M`` quantisation: routing errors appeared to halve while
-  passes vanished from the denominator and the PEAK believed count ROSE;
-* a per-section cardinality cap: it retains REAL signs, because a phantom that
-  published first holds the slot. Being monotone is what made it safe and is
-  exactly what stops the real pillar entering later.
+**The win is CARDINALITY, not lane accuracy.** A lane error (often a coin
+flip) cannot invert the side the rule demands: ``pass_side_lateral_axis`` keys
+on (corridor, direction, colour), and the adversarial control that flips every
+lane routes at about the same rate. Lane error lands on EXECUTION instead.
+**Colour pooling is REFUTED**: it relocates flips rather than removing them;
+freezing the committed slot is what removes the ones that matter.
 
-The measurements behind these are in
-``adr:0058-sign-discovery-range-and-barrier-belief``.
-
-This module asks a different question. The rulebook says a pillar stands on one
-of 24 legal cells -- six per section, at 0.4 m from the outer wall or 0.4 m from
-the inner one, at depths 1.0/1.5/2.0 m -- and that a section holds AT MOST TWO.
-So the map is not a clustering problem, it is a CONSTRAINED ASSIGNMENT: which
-two of six cells does each section's evidence support? Evidence accumulates per
-cell and the assignment is recomputed every tick, which is the axis the
-cardinality cap could not move.
-
-Measured over the bag corpus against the shipped map on identical observations
-(see the ADR for the table):
-
-- a much lower worst peak believed count, and no runs over the physical max;
-- no re-points or colour flips while COMMITTED.
-
-The headline routing error and per-run position changes are in
-``adr:0058-sign-discovery-range-and-barrier-belief``.
-
-**The win is CARDINALITY, not lane accuracy.** Which of the two lanes a pillar
-lands in is close to a coin flip (the lane partner often has zero evidence, and
-the cut is only sometimes clear), and it does not matter for routing:
-``pass_side_lateral_axis`` keys on (corridor, direction, colour) and position
-never enters it, so a lane error cannot invert the side the rule demands. The
-adversarial control settles it: deliberately flipping every lane routes at about
-the same rate as the correct assignment. What the assignment buys is that the
-router stops committing to phantoms that contradict each other. Lane error is
-not free, it lands on EXECUTION instead.
-
-**Colour pooling is REFUTED.** Pooling a cell's colour vote with its neighbours
-does not remove flips, it relocates them. What removes the flips that matter is
-freezing the slot the router is committed to. See
-``adr:0058-sign-discovery-range-and-barrier-belief``.
-
-NEVER screen any of this in the simulator. Its sign map is exact (almost no ticks
-above the physical maximum, against most ticks on hardware), so every number
-above collapses to zero there. That blindness is why a simulator sweep once
-refuted four dedup fixes that were real.
+NEVER screen this in the simulator -- its sign map is exact, so all of the
+above collapses to zero there, and that blindness once refuted four real fixes.
 """
 
 from __future__ import annotations

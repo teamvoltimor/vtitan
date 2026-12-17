@@ -1,44 +1,25 @@
 r"""Can the chassis change BAND in a corner going forwards, and what does reversing buy?
 
-Operator proposal: *enter the corner aligned, and once the chassis
-is fully inside the free 1 m x 1 m corner square, REVERSE with the opposite
-steering angle so it backs up and aligns -- useful for outer-lane to inner-lane
-and inner to outer.*
+Decides the operator's proposal (enter the corner aligned, then REVERSE with
+the opposite steering angle once fully inside the 1 m x 1 m corner square) with
+geometry rather than opinion: every band change demands a radius the chassis
+lacks. See ``adr:0088-refuted-config-knobs`` for the priced conclusion.
 
-This decides that with geometry rather than opinion, because the constraint it
-targets is already measured and hard: every band change demands a radius the
-chassis lacks. See ``adr:0088-refuted-config-knobs`` for the priced conclusion
-against the reverse-to-buy-road manoeuvre.
+The three facts it rests on, all from config: the turn radius is a SPEED CURVE
+``R(v) = MIN_TURN_RADIUS_INTERCEPT_M + MIN_TURN_RADIUS_SLOPE_S * v`` capped at
+``MIN_TURN_RADIUS_CAP_M`` (slower is tighter, so "just crawl" has to be scored
+too); a band change is NOT the 0.20 m between division lines (clearance is
+half the sign, half the chassis and ``sign_clearance_margin_m`` on each side);
+and reversing an Ackermann chassis flips the yaw response, so a reverse arc
+adds heading the same way while spending room backwards.
 
-THE THREE FACTS IT RESTS ON, all from config rather than assumption:
+It reports: for a forward-only S-curve the lateral offset is bounded by ``2R``
+however long it is, so the first table is arithmetic pass/fail; the second
+prices the reverse segment (L/R radians of heading, L bounded by the corner
+square).
 
-* The turn radius is a SPEED CURVE, ``R(v) = MIN_TURN_RADIUS_INTERCEPT_M +
-  MIN_TURN_RADIUS_SLOPE_S * v`` capped at ``MIN_TURN_RADIUS_CAP_M``. Slower is
-  tighter, which is why "just crawl" is a real alternative that has to be
-  scored alongside the proposal rather than assumed away.
-* A band change is NOT the 0.20 m between division lines. To pass a sign at
-  0.40 on the wall side the chassis centre must clear it by half the sign, half
-  the chassis and ``sign_clearance_margin_m``; to pass a sign at 0.60 on the
-  far side it must clear the other way. The worst pair is the full width of
-  that, and it is the number the router has to plan.
-* Reversing an Ackermann chassis FLIPS the yaw response, which is why the
-  proposal says "opposite angle". A reverse arc therefore adds heading in the
-  SAME direction while spending longitudinal room BACKWARDS -- the corner
-  square is the only place on the track with room to spend.
-
-WHAT IT REPORTS. For a forward-only S-curve (two opposite arcs, the manoeuvre
-the planner has today) the lateral offset is bounded by ``2R`` however long you
-make it. So the first table is a pass/fail on arithmetic, not a simulation: if
-the required shift exceeds ``2R`` at every speed whose radius fits the corner,
-no amount of tuning the pursuit controller reaches it.
-
-The second table gives the proposal its due: a reverse segment of length L at
-radius R buys ``L/R`` radians of heading, and the corner square bounds L.
-
-CAVEAT, and it is the whole reason this is arithmetic and not a sim sweep. The
-simulator UNDER-ROTATES during manoeuvres and runs this class of manoeuvre far
-less than hardware does, so it is biased AGAINST exactly this proposal. A sim
-A/B that says "no" would not be evidence. Geometry has no such bias.
+CAVEAT: the simulator under-rotates during manoeuvres, so a sim A/B would be
+biased against this proposal; geometry is not.
 
 Usage::
 

@@ -1,39 +1,21 @@
 """Pillar-shaped LIDAR returns, proposed as sign POSITIONS for the camera to colour.
 
 The camera stops resolving signs at range while the LIDAR picks up
-pillar-shaped clusters further out, so the LIDAR can say WHERE an object
-is well before the camera can say WHAT it is. It cannot replace the camera: the
-WRO pass-side rule is colour-keyed, and a colourless proposal has no side (see
-``sign_router.routing.pass_side_lateral_axis``). What it buys is POSITION EARLY,
-COLOUR LATE -- when the colour finally arrives, the geometry is already settled
-instead of being established from scratch in the last stretch before the router
-acts.
+pillar-shaped clusters further out, so LIDAR says WHERE well before the camera
+says WHAT. It cannot replace the camera -- the WRO pass-side rule is
+colour-keyed -- but it buys POSITION EARLY, COLOUR LATE. See
+``adr:0058-sign-discovery-range-and-barrier-belief`` for the measured table.
 
-Measured against the simulator's known layout and on hardware, the placement
-lattice raises the detector's precision substantially while giving up a little
-recall. Measured rationale, the precision/recall table and the hardware-transfer
-figures: ``adr:0058-sign-discovery-range-and-barrier-belief``.
-
-**The lattice is what makes a proposal trustworthy.** Signs stand on a 6-point
-grid per section -- ``GRID_WIDTH_OUTER``/``_INNER`` 0.4/0.6 m across a 1.0 m
-corridor, ``GRID_DEPTH_NEAR/MIDDLE/FAR`` 1.0/1.5/2.0 m -- so a sign is always
-0.4 m from its nearer lateral border while a wall corner is at ~0. Two
+The placement lattice is what makes a proposal trustworthy: signs stand on a
+6-point grid per section (0.4/0.6 m across, 1.0/1.5/2.0 m deep), so a sign is
+always 0.4 m from its nearer lateral border while a wall corner is at ~0. Two
 shape-based filters (world-position spread, chord stability) were tried FIRST
-and are REFUTED: a corner viewed across a short arc of travel holds just as
-still as a pillar does.
+and are REFUTED -- a corner viewed across a short arc holds just as still.
 
-TRAPS:
-
-* The medians do NOT separate -- true signs and false tracks sit close together
-  in distance from the nearer wall. The filter works on the BAND, so never judge
-  it by comparing medians.
-* The wall estimate MUST be gated on the known corridor width. Ungated it drifts
-  on corners and section openings, stretching every lateral offset derived from
-  it; gated it stays near the true width.
-
-Hardware transfer is measured, not assumed: the sim spots a candidate earlier
-and hardware's lattice-consistent population is thinner, so the sim precision is
-an upper bound.
+TRAPS: the medians do NOT separate true signs from false tracks (judge the
+BAND, never the medians), and the wall estimate MUST be gated on the known
+corridor width or it drifts on corners and section openings. Hardware transfer
+is measured, not assumed: sim precision is an upper bound.
 """
 
 from __future__ import annotations

@@ -1,33 +1,19 @@
 """Measure how far ``AckermannKinematics`` is from the chassis it claims to model.
 
-Every Open Challenge sweep is scored against a simulator whose motion model was
-written from first principles and never checked against a bag. This asks the
-three questions that model can be wrong about, using a recorded run as ground
-truth:
+Uses a recorded run as ground truth (IMU quaternion differentiated for yaw,
+encoder for speed) and asks the three questions the model can be wrong about:
+``--yaw`` (achieved yaw rate per steering bucket, reporting the wheel angle the
+chassis behaved as if it had), ``--speed`` (steady-state gain and step
+response) and ``--replay`` (the real command stream through the actual class,
+slew limit included, solving for the ``rear_steer_ratio`` that matches total
+yaw).
 
-  * ``--yaw`` -- does the chassis achieve the yaw rate the model predicts from
-    the commanded wheel angle? Bucketed by steering magnitude, because the
-    model's ``tan(steer)`` term means a scalar error and a large-angle
-    saturation look identical at any single angle. Reports the wheel angle the
-    chassis *behaved* as if it had, which is the readable form of the answer.
-  * ``--speed`` -- does the drivetrain deliver the commanded speed, and does it
-    get there the way ``max_accel`` says? Steady-state gain, then the step
-    response behind it (achieved acceleration and a first-order time constant).
-  * ``--replay`` -- drive the real command stream through the actual
-    :class:`AckermannKinematics` and compare integrated yaw against the IMU.
-    This is the only section that tests the model as assembled, slew limit and
-    all, rather than one term of it; it also solves for the ``rear_steer_ratio``
-    that would make total yaw match.
+Deliberately NOT measured: the servo slew rate (``MAX_STEERING_RATE``) --
+``/motor/steering_position`` echoes the command on this chassis, so a bag holds
+no evidence about how fast the wheels moved; that needs a bench test. Older
+bags read drivetrain figures high before ``counts_per_rev`` was corrected.
 
-What this deliberately does NOT measure: the servo slew rate
-(``MAX_STEERING_RATE``). ``/motor/steering_position`` on a servo chassis is the
-command echoed back, not a position sensor, so a bag contains no evidence about
-how fast the wheels actually moved. That constant needs a bench test.
-
-Ground truth is the IMU quaternion, differentiated. Speed is the encoder, which
-became trustworthy once ``counts_per_rev`` was corrected; on older bags the
-drivetrain figures here read high. The owning decisions are
-adr:0086-simulator-realism and adr:0012-yaw-gain-measured.
+Owning decisions: adr:0086-simulator-realism and adr:0012-yaw-gain-measured.
 
 Usage:
     pixi run -e dev python scripts/bag/diag_bag_sim_fidelity.py RUN_DIR

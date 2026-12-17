@@ -1,34 +1,22 @@
 """Estimate corridor widths from LIDAR alone, without being told the layout.
 
-Every other part of navigation is handed ``metadata["corridor_widths"]`` — the
-planned path is built from it and :class:`~src.navigation.localization.LidarLocalizer`
-matches scans against a wall model built from it. That is only legitimate if
-someone measured the mat and wrote the file first: WRO places the inner walls
-randomly before each round, so the true widths cannot be known in advance.
+Every other part of navigation is handed ``metadata["corridor_widths"]`` --
+the path is built from it and the localizer matches against a wall model built
+from it. That is only legitimate if someone measured the mat first, and WRO
+places the inner walls randomly before each round.
 
-This closes that gap. It exploits the one thing the rules *do* guarantee: each
-corridor is either 0.6 m or 1.0 m, so the robot never has to measure a width,
-only decide between two values. See
+This exploits the one guarantee the rules give: each corridor is either 0.6 m
+or 1.0 m, so the robot never measures a width, only decides between two. The
+LIDAR sits at the chassis centre, so left range plus right range spans wall to
+wall wherever the robot is. Two gates keep bad readings out: ALIGNMENT (side
+rays only span the corridor when roughly parallel) and PLAUSIBILITY (at a
+corner the inward ray runs off down the next corridor).
+
+Unknown corridors report ``NARROW`` rather than ``None``, the *safe*
+assumption: planning 1.0 m as 0.6 m keeps the path nearer the outer wall and
+inside the true corridor, while the converse puts it 0.15 m from the inner
+block face -- closer than the chassis half-diagonal (0.180 m). See
 ``adr:0057-blind-corridor-follower-and-width``.
-
-The measurement needs no map and no position estimate. The LIDAR sits at the
-chassis centre, so the range directly left plus the range directly right spans
-wall to wall through the robot, wherever in the corridor it happens to be. See
-``adr:0057-blind-corridor-follower-and-width`` for the measured rationale.
-
-Two gates keep bad readings out:
-
-* **Alignment.** The side rays only span the corridor when the chassis is
-  roughly parallel to it; off-axis they cut a longer diagonal.
-* **Plausibility.** At a corner the inward ray misses the inner block entirely
-  and runs off down the next corridor, giving a nonsense total.
-
-Unknown corridors report as ``NARROW`` rather than ``None``, because that is
-the *safe* assumption: planning a 1.0 m corridor as if it were 0.6 m puts the
-path nearer the outer wall, which stays inside the true corridor. The converse
-does not — planning a 0.6 m corridor as if it were 1.0 m puts the path 0.15 m
-from the inner block face, closer than the chassis half-diagonal (0.180 m), so
-the corner would clip it mid-turn.
 """
 
 from __future__ import annotations
@@ -136,34 +124,19 @@ def section_from_heading(yaw: float, direction: Direction) -> Section:
 class CorridorWidthEstimator:
     """Running per-section estimate of the track layout, from LIDAR only.
 
-    Starts from ``assumed_width`` and re-classifies each corridor only after
-    repeated agreeing observations.
+Starts from ``assumed_width`` and re-classifies each corridor only after
+repeated agreeing observations. The default prior is narrow, the safe one for
+the Open Challenge (corridors are independently 60 or 100 cm). The Obstacles
+Challenge is not that round: its corridors are all 100 cm by rule, so assuming
+narrow there is known wrong for every corridor -- a blind turn into a sign
+before ``_MIN_SAMPLES`` accumulate is a real collision (see
+``adr:0057-blind-corridor-follower-and-width``).
 
-    The default prior is narrow, which is the safe one for the Open Challenge
-    (see the module docstring): its corridors are independently 60 or 100 cm, so
-    neither value is a better guess than the other and the tighter one fails
-    safe. **The Obstacles Challenge is not that round.** Its corridors are all
-    100 cm, which is a rule of the event and therefore knowable before the
-    robot is placed - exactly like "the track is 3x3 m and the loop is
-    rectangular". Assuming narrow there is not conservative, it is *known to be
-    wrong for every corridor*, and it costs real runs: a blind collision happens
-    when the robot turns into a corridor and meets a traffic sign there before
-    ``_MIN_SAMPLES`` readings have accumulated to correct it (see the Obstacles
-    fixture evidence in ``adr:0057-blind-corridor-follower-and-width``). In the
-    Open Challenge that same latency is harmless - there is nothing in the
-    corridor to hit.
-
-    The estimator still runs and can still override the prior: this changes
-    where it starts, not whether it measures -- unless constructed with
-    ``fixed=True``, for a challenge whose width is a *known constant* rather
-    than a prior. The Obstacles Challenge is exactly that case: every corridor
-    is 1.0 m by rule, so a sign- or pillar-hugging ray (clipping the obstacle
-    instead of the real wall) must not vote it falsely narrow and make the
-    planner re-plan with *less* room than actually exists. ``fixed=True`` keeps
-    every other behaviour (creep-width buffering, direction-inference replay)
-    identical -- it only stops ``observe_measurement`` from ever changing
-    ``widths`` away from ``assumed_width``. See
-    ``adr:0057-blind-corridor-follower-and-width``.
+This changes where the estimator starts, not whether it measures -- unless
+``fixed=True``: for a challenge whose width is a known constant, a sign- or
+pillar-hugging ray must not vote it falsely narrow. ``fixed`` keeps every
+other behaviour and only stops ``observe_measurement`` from changing
+``widths``.
     """
 
     def __init__(

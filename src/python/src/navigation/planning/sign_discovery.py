@@ -1,37 +1,27 @@
 """Build a persistent map of traffic signs from camera detections alone.
 
-``SignRouter`` has always been handed its signs from scenario metadata, which
-is knowledge the robot cannot have: WRO randomises the sign layout every round
-and no scenario file exists on the mat. A blind run therefore currently ends up
-with ``signs == []`` and no sign avoidance at all (``node.py`` only builds a
-router when metadata supplies one) — the Obstacles Challenge equivalent of the
-corridor-width problem ``corridor_estimator.py`` solves for the Open Challenge.
+``SignRouter`` has always been handed its signs from scenario metadata --
+knowledge the robot cannot have, since WRO randomises the sign layout every
+round and no scenario file exists on the mat. A blind run therefore ends up
+with ``signs == []`` and no sign avoidance, the Obstacles Challenge equivalent
+of the corridor-width problem ``corridor_estimator.py`` solves for Open.
 
-This closes that gap. Detections arrive per-frame and are individually noisy
-and transient; routing needs a stable world-frame position that persists after
-the sign leaves the camera's cone (``activation_dist`` is 0.80 m while the
-chassis is 0.30 m long, so the robot is still steering around a sign well after
-it has left the frame). So detections are associated into persistent tracks.
+Detections arrive per-frame, noisy and transient; routing needs a stable
+world-frame position that outlives the camera's cone (``activation_dist`` is
+0.80 m while the chassis is 0.30 m long). So detections are associated into
+persistent tracks. What is legitimately known: pinhole geometry, the sign's
+0.10 m height, the robot's pose. What is discovered here: how many signs,
+where, and what colour.
 
-What the robot legitimately knows without a scenario file, and what it does not:
-
-* Known: the pinhole geometry, the sign's real 0.10 m height, its own pose.
-  Those are what ``_detection_to_world`` needs, and it already exists.
-* Not known: how many signs there are, where, or what colour. All three are
-  discovered here.
-
-**Range is the accuracy limit.** Distance comes from the bounding box height
-via the pinhole model, so its error grows with range and a distant reading can
-place the sign in the wrong WRO sign lane. Observations beyond the configured
-ingest range are therefore ignored, and a track's position is taken from its
-closest observation rather than averaged over all of them, since the error is
-monotone in range and averaging would let distant readings pull a good estimate
-off. See ``adr:0058-sign-discovery-range-and-barrier-belief``.
+**Range is the accuracy limit.** Distance comes from bounding-box height, so
+its error grows with range and a distant reading can place a sign in the wrong
+lane. Observations beyond the ingest range are ignored, and a track's position
+is taken from its closest observation, not averaged. See
+``adr:0058-sign-discovery-range-and-barrier-belief``.
 
 Layering note: this module sits *below* ``sign_router`` and must not import it.
-It owns the geometric primitives both need — ``SignSpec`` and the pinhole
-projection — which ``sign_router`` re-exports, so every existing
-``from ...sign_router import SignSpec`` keeps working.
+It owns the geometric primitives both need (``SignSpec``, the pinhole
+projection), which ``sign_router`` re-exports.
 """
 
 from __future__ import annotations
@@ -475,41 +465,22 @@ class _SignTrack:
 
     corridor: Section
     """The ROBOT's own corridor (``corridor_for_position`` on its position, not
-    the sign's) at the moment this track was created. Fixed for the track's
-    lifetime -- a sign does not change corridor.
+the sign's) when this track was created; fixed for its lifetime.
 
-    Association is gated on this matching the robot's settled corridor at
-    each new observation (see ``ObservedSignMap._nearest_track`` and
-    ``_settle_robot_corridor``), not on the observation's own reprojected XY.
-    This is what prevents a believed pose that is a wrong-but-consistent
-    rigid rotation of the truth (the blind-mode rotational-lock failure) from
-    folding one corridor's sign into a different corridor's track just
-    because the rotation happens to land their reprojected positions close
-    together: the two signs' own reprojected XY coincide by construction of
-    that bug, so a gate keyed on the SIGN's position (including a corridor
-    label derived from it) cannot tell them apart -- but the ROBOT's own true
-    position when it observed each one still classifies to a different
-    corridor, since it was standing in a genuinely different place.
+Association is gated on this matching the robot's settled corridor at each
+new observation (``ObservedSignMap._nearest_track``,
+``_settle_robot_corridor``), not on the sign's reprojected XY. That is what
+survives the blind-mode rotational-lock failure: a wrong-but-consistent rigid
+rotation makes two signs' reprojected positions coincide, so a gate keyed on
+the SIGN cannot tell them apart -- but the ROBOT's own position still
+classifies to a different corridor.
 
-    A continuous distance on the robot's own RAW WORLD-XY position (rather
-    than this discrete corridor) was tried and measured WORSE across the
-    whole range of reasonable thresholds, because it is not
-    rotation-equivariant: it can alias two different real corridors' signs
-    together exactly like the bug this gate exists to survive.
-
-    A second attempt, still rotation-equivariant, widened this gate near a
-    corner boundary to also accept the adjacent corridor within a
-    ``corner_blend_m`` face-distance slack (via a since-reverted
-    ``corridor_candidates_for_position``), on the theory that a sign visible
-    from either of two adjacent corridors was being arbitrarily split into
-    two tracks. On the full blind corpus EVERY nonzero threshold
-    tried was worse than 0.0 on collisions, laps>=3, and in-time, with the
-    escape-maneuver rate moving in step, so it was reverted rather than
-    shipped. Read as: the corner-boundary ambiguity this targeted is not, in
-    practice, the dominant remaining failure mode, and blending in a second
-    corridor's tracks costs more (via bad merges) than the boundary misses it
-    recovers. The sweep and its cross-check are in
-    ``adr:0058-sign-discovery-range-and-barrier-belief``."""
+A continuous distance on raw world XY was tried and measured WORSE (it is not
+rotation-equivariant). A corner-blend widening was also tried on the full
+blind corpus and every nonzero threshold was worse on collisions, laps>=3 and
+in-time, so it was reverted. See
+``adr:0058-sign-discovery-range-and-barrier-belief``.
+    """
 
     hits: int = 0
     votes: dict[SignColor, float] = field(default_factory=dict)
@@ -862,34 +833,23 @@ class ObservedSignMap:
     def newly_confirmed(self) -> list[_SignTrack]:
         """Tracks that have crossed ``self._min_hits`` and are not yet published.
 
-        The caller is responsible for assigning ``published_index`` once it has
-        appended the returned specs to its own sign list.
+The caller assigns ``published_index`` once it appends the returned specs to
+its own sign list.
 
-        A track also needs a COLOUR before it is published. A LIDAR-proposed
-        track accumulates hits with no colour vote, and can cross ``min_hits``
-        on geometry alone; publishing it would hand the router a sign with no
-        pass side, whose every routing decision would then decline. Holding it
-        back until the camera votes keeps the router's world exactly as it was
-        while still letting the proposal refine the position in the meantime.
+A track also needs a COLOUR before publication: a LIDAR-proposed track can
+cross ``min_hits`` on geometry alone, and publishing it would hand the router
+a sign with no pass side. Holding it back keeps the router's world as it was
+while the proposal still refines the position.
 
-        The two cross-corridor, position-proximity dedup variants tried here
-        (skip a nearby already-published track, or fold it into the target)
-        both measured WORSE than doing nothing, because from position alone
-        "the same physical sign under a different corridor label" and "a
-        different observation that happens to land nearby" cannot always be
-        told apart. A third downstream dedup variant is not the answer; the
-        mechanism is upstream, in why the settled corridor is unstable at a
-        re-detection. See ``adr:0058-sign-discovery-range-and-barrier-belief``.
-
-        The cardinality cap is different in kind: it asks nothing about
-        identity, only whether a section already holds the rulebook's
-        ``MAX_SIGNS_PER_SECTION`` pillars, so a section holding more is wrong
-        whatever the reason. It is monotone (a track is only ever withheld from
-        publication, never unpublished), so a converged sign cannot be yanked
-        out from under the router. The cost is the mirror image: an early
-        phantom that publishes first holds a slot the real pillar then cannot
-        have. That is the risk this ships OFF to measure. See
-        ``adr:0058-sign-discovery-range-and-barrier-belief``.
+Two cross-corridor dedup variants (skip a nearby published track, or fold it
+in) measured WORSE than doing nothing: from position alone, "same physical
+sign, different corridor label" and "different observation that happens to
+land nearby" cannot be told apart. The cardinality cap is different in kind --
+it asks only whether a section already holds ``MAX_SIGNS_PER_SECTION``
+pillars, and it is monotone, so a converged sign cannot be yanked from the
+router. Its cost is the mirror image: an early phantom holds a slot the real
+pillar then cannot have, which is the risk it ships OFF to measure. See
+``adr:0058-sign-discovery-range-and-barrier-belief``.
         """
         capped = self._section_publication_cap()
         return [

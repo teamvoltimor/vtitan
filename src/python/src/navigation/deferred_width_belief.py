@@ -1,31 +1,20 @@
 """Hold a corridor-width change back until the robot has left that corridor.
 
-A width belief update rebuilds the planned path, and the path is what crosstrack
-and the steering target are measured against. When the corridor whose width
-changed is the one the robot is standing in, that rebuild moves the line the
-robot is *actively tracking* -- a step far larger than the chassis can physically
-travel in one tick, which throws heading error past ``heading.crawl`` and pins
-the limiter.
+A width belief update rebuilds the planned path, and crosstrack and the
+steering target are measured against it. Applied to the corridor the robot is
+standing in, the rebuild moves the line it is actively tracking -- a step far
+larger than the chassis can travel in one tick, throwing heading error past
+``heading.crawl`` and pinning the limiter. Applied to a corridor it is NOT in,
+it costs nothing: the robot arrives on the new line.
 
-The same update applied to a corridor the robot is NOT in costs nothing: the
-robot arrives on the new line instead of being displaced onto it.
-
-So the step is not inherent to replanning, only to replanning *underneath* the
-chassis. Deferring the change until the robot leaves that section removes it
-rather than shrinking it (``UNCONFIRMED_WIDTH_INNER_BIAS_M``) or spreading it
-over time (``REPLAN_BLEND_TICKS``; see ``adr:0057-blind-corridor-follower-and-width``).
-
-What deferring costs is small and bounded: the current corridor keeps planning
-on the old belief for the remainder of one traverse, so it is centred slightly
-wrong for that stretch and correct from the next lap onward. What it cannot
-disturb is the corner geometry, because ``CORNER_ARC_ASSUME_WIDE`` already sizes
-every arc as if both corridors were WIDE and so no arc depends on the belief
-being deferred here.
-
-Note the estimator only ever observes the section the robot currently occupies
-(see ``TrackNavigator._update_layout_belief``), so with deferral ON essentially
-every change is pending at the moment it is discovered and lands one corridor
-later. That is the intended behaviour, not an edge case.
+Deferring removes the step rather than shrinking it
+(``UNCONFIRMED_WIDTH_INNER_BIAS_M``) or spreading it over time
+(``REPLAN_BLEND_TICKS``). It costs one traverse on the old belief for the
+current corridor, and cannot disturb corner geometry, which
+``CORNER_ARC_ASSUME_WIDE`` already sizes as if both corridors were wide.
+Because the estimator only observes the occupied section, essentially every
+change is pending when discovered and lands one corridor later -- intended,
+not an edge case.
 
 Measured rationale: ``adr:0057-blind-corridor-follower-and-width``.
 """

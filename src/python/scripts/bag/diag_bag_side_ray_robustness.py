@@ -1,36 +1,18 @@
 """Test whether the direction gate's single side ray is what starved it.
 
 ``infer_direction`` reads the side ranges through ``_nearest_ray``, which
-returns ONE ray -- the single beam closest to +/-90 deg. A Slamtec emits no
-return off dark or shallow-incidence surfaces and the gateway substitutes max
-range, so one unlucky beam turns a legitimate 2.5 m opening into a 12 m
-"dropout" that the estimator then rejects outright.
+returns ONE beam closest to +/-90 deg. A Slamtec emits no return off dark or
+shallow-incidence surfaces and the gateway substitutes max range, so one
+unlucky beam turns a legitimate 2.5 m opening into a 12 m "dropout". This
+replays ``/scan`` and compares the single ray against a windowed median of
+VALID returns.
 
-This replays the raw ``/scan`` messages and, for each one, compares the single
-ray against a windowed reading (median of the VALID returns within a few degrees
-of +/-90 deg). If the windowed reading recovers in-track distances where the
-single ray reads max range, the gate was starved by beam-level noise rather than
-by an absent signal.
-
-``--near-histogram`` adds a full-scan bearing histogram of sub-0.05 m returns
-(folded in from a one-off tmp_scan_min.py): where do the near-zero readings
-that get treated as "in contact with a wall" actually come from.
-
-``--centre-offset`` asks where the robot actually drove in each corridor,
-measured from ``/scan`` alone, and whether that matches where the controller
-was aiming -- the centre-bias question. Reports true corridor width beside
-the width belief, so a bias that looks wrong because the belief was wrong is
-distinguishable from a genuine sign error.
-
-``--dropout-symmetry`` adds a 15-degree-binned, robot-frame histogram of
-no-return (dropout) and sub-0.05 m rays plus a left/right symmetry summary
-(folded in from a one-off tmp_dropout.py) -- if one side drops out more than
-the other, the direction-inference asymmetry test is being fed garbage. The
-original tmp_dropout.py binned bearings with ``round(deg/15)*15``, which does
-not wrap at +/-180 deg: a ray at +179 deg and one at -179 deg -- 2 degrees
-apart on the actual sensor -- landed in different bins (+180 and -180)
-instead of merging into one. Fixed here by wrapping the bin centre back into
-(-180, 180] before using it as a key.
+``--near-histogram``: bearing histogram of sub-0.05 m returns.
+``--centre-offset``: where the robot actually drove per corridor, against
+where the controller aimed; true width reported beside the belief.
+``--dropout-symmetry``: 15-degree-binned dropout/near histogram and left/right
+symmetry (the original tmp_dropout.py failed to wrap bins at +/-180 deg; fixed
+here by wrapping the centre into (-180, 180]).
 
 Owning decisions: adr:0053-direction-inference-and-start-pose and
 adr:0057-blind-corridor-follower-and-width.

@@ -1,29 +1,16 @@
 r"""Why does the robot slow down through an Open corner, and for how long?
 
-The operator's report is a dip of "about half a second" at each corner. Three
-different mechanisms produce that shape and they want different fixes, so the
-question is which one BINDS:
+Three mechanisms produce the operator's "about half a second" dip and want
+different fixes: the CORNER PREVIEW cap (``corner_mps``), the CLEARANCE ladder
+(reactive to range) and the HEADING term (reactive to angle error). The
+snapshot publishes the last two but not the cap, so the cap is identified by
+RESIDUAL: ticks below both published terms were cut by something else. Ticks
+are attributed to the LOWEST term and the residual is reported, not hidden.
 
-* the CORNER PREVIEW cap -- ``speed = min(speed, corner_mps())`` applied when
-  ``FIRST_LAP_CORNER_CAUTION`` sees ``path_turn_ahead_rad``, on every lap once
-  ``CORNER_CAUTION_ALL_LAPS`` is set. Deliberate, predictive, and cheap to
-  change.
-* the CLEARANCE ladder -- ``clearance_speed_mps``, reactive to forward range.
-  Slowing because a wall got close is the controller working.
-* the HEADING term -- ``heading_speed_mps``, reactive to angle error. Slowing
-  because the robot is not pointed where it is going.
+TRAP: ``current_corridor`` flaps, so transition counts are reported but NOT
+usable to split corner ticks from straight ones.
 
-The snapshot publishes the last two but NOT the corner cap, so the cap is
-identified by RESIDUAL: a tick whose commanded speed sits below both published
-terms was cut by something else, and through a corner that something is the
-preview cap. Ticks are attributed to the LOWEST term, and the residual bucket
-is reported rather than hidden, because a large residual means the attribution
-is wrong and not that the cap is guilty.
-
-TRAP: ``current_corridor`` FLAPS, reporting many more transitions than there are
-real corners, so the transition count is reported but is NOT usable to split
-corner ticks from straight ones, and no such split is attempted here. See
-``adr:0085-speed-envelope`` for the measured verdict.
+See ``adr:0085-speed-envelope``.
 
 Usage::
 

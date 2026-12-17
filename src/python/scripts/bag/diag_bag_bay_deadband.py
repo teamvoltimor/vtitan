@@ -1,33 +1,13 @@
 r"""Does the drivetrain actually turn at the bay-exit commanded speed?
 
-``bay_exit_speed_mps`` was raised above the inherited creep because the motor
-was not moving at it: the speed was commanded on nearly every tick while
-``/motor/drive_speed`` read 0 deg/s on most of them. The TOML shipped that
-value with an explicit instruction -- "WATCH ON THE NEXT RUN:
-/motor/drive_speed leaving zero (the point), and fin clearance holding (the
-risk)" -- and the first bay corpus recorded since is what this reads.
+Per ``bay_exit`` tick: the COMMANDED speed, the fraction of commanded ticks
+where ``/motor/drive_speed`` (deg/s, not rpm) read zero, the implied m/s, leg
+structure, and |ds| travel (signed travel cancels under a ratchet). If the
+encoder still reads zero the speed is under the floor; if it turns but the
+chassis does not rotate, the speed is NOT the constraint -- check the leg
+bounds or the guard.
 
-This reads that watch. Per run, restricted to ticks in the ``bay_exit`` phase:
-
-* what speed was COMMANDED (``commanded_speed_mps``),
-* what the wheel actually DID (``/motor/drive_speed``, in deg/s -- see
-  ``bag_drive_speed_is_deg_per_sec``; NOT rpm), expressed as the fraction of
-  commanded ticks the encoder read zero,
-* the implied m/s from the encoder against the commanded m/s, so a partial
-  deadband (turning, but slower than asked) is distinguishable from a total
-  one,
-* leg structure: how legs alternate and how long they last, since a ratchet
-  that alternates with no travel is the stall, and
-* pose travel, accumulated as |ds| -- signed travel CANCELS under a ratchet
-  (``signed_wheel_odometry_cancels_under_a_ratchet``), which would report a
-  working exit as motionless.
-
-The distinction that matters: if the encoder still reads zero, the speed is
-still under the floor and the number goes up. If the encoder turns and the
-chassis still does not rotate, the speed is NOT the constraint and the fault
-is in the leg bounds or the guard.
-
-See ``adr:0060-bay-exit-clearance-guard`` for the measured verdict.
+See ``adr:0060-bay-exit-clearance-guard``.
 
 Usage::
 

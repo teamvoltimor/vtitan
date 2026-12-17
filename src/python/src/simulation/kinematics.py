@@ -1,60 +1,31 @@
 """Counter-phase four-wheel-steer kinematics for the headless car simulation.
 
-Integrates the same motion a real vTitan chassis produces from a
-``(linear_speed, steering)`` command, honouring the physical limits the actual
-hardware imposes:
+Integrates the motion a real vTitan chassis produces from a
+``(linear_speed, steering)`` command, honouring the physical limits: steering
+slew at ``pursuit.servo_slew_rate_rad_s`` (the hardware MODEL, not the
+cornering POLICY -- the policy cap made it slew at half the real rate, which
+bites on step commands like escapes and K-turns), drive acceleration clamped
+to ``max_accel``, first-order drive lag ``speed_tau_s``, steering saturation
+at ``MAX_STEERING_ANGLE``, and ``yaw_gain`` for the zero-slip model's
+optimism. The last two exist because the model was checked against a recorded
+bag (``scripts/bag/diag_bag_sim_fidelity.py``): it cornered harder and reached
+speed faster than the hardware, and both gaps flattered the robot. See
+``adr:0086-simulator-realism``.
 
-* **Steering slew** — the servo cannot snap to an angle instantly; it ramps at
-  ``pursuit.servo_slew_rate_rad_s`` (rad/s).
-
-  This reads the MODEL of the hardware, not the cornering POLICY -- two distinct
-  tuning fields (see ``adr:0076-drivetrain-and-steering-hardware``). Using the
-  policy cap here made the simulated actuator slew at half the real one's rate.
-  Normal driving mostly hid it, because the controller already rate-limits its
-  command to the policy and the physical limit then never binds. It bites on
-  STEP commands -- escapes, K-turns, the bay exit -- where a latched steering
-  value is applied at once and the wheel would take twice as long to get there
-  as the hardware's does. Those are exactly the manoeuvres the escape work is
-  tuned against. See ``adr:0086-simulator-realism``.
-* **Drive acceleration** — the drive motor cannot change speed instantly; it is
-  clamped to ``max_accel`` (m/s²), the physical acceleration limit of the drive motor.
-* **Drive lag** — and it does not track the command even within that clamp: it
-  approaches a new setpoint as a first-order lag with time constant
-  ``speed_tau_s``. See ``adr:0086-simulator-realism``.
-* **Steering limit** — front-wheel angle saturates at ``MAX_STEERING_ANGLE``.
-* **Yaw gain** — the geometry above is zero-slip, and the real chassis is not.
-  ``yaw_gain`` scales the predicted yaw rate by the fraction actually
-  delivered. See ``adr:0086-simulator-realism``.
-
-The last two exist because this model was written from first principles and then
-checked against a recorded bag (via ``scripts/bag/diag_bag_sim_fidelity.py``).
-Replaying that run's own command stream through this integrator cornered harder
-than the hardware it was standing in for and reached commanded speed faster than
-the drivetrain does. Both gaps flattered the robot, so any tuning validated only
-in sim before that calibration was validated against a car that turns better
-than the real one. See ``adr:0086-simulator-realism``.
-
-**Both axles steer, in opposite directions and by the same amount** -- confirmed
-on the real chassis; see ``adr:0076-drivetrain-and-steering-hardware``. That is
-not the textbook bicycle model, and the difference is not subtle: counter-phase
-steering moves the instantaneous centre
-of rotation from the rear axle to the chassis centre, so the robot yaws *twice
-as fast* as a front-steer car at the same steering angle::
+**Both axles steer, in opposite directions and by the same amount**
+(``adr:0076-drivetrain-and-steering-hardware``): counter-phase steering moves
+the instantaneous centre of rotation to the chassis centre, so the robot yaws
+*twice as fast* as a front-steer car at the same angle::
 
     x += v * cos(yaw) * dt
     y += v * sin(yaw) * dt
     yaw += yaw_gain * (v / L_eff) * tan(steer) * dt  # L_eff = wheelbase / (1 + rear_ratio)
 
-With ``rear_steer_ratio = 1.0`` that is ``wheelbase / 2``. Modelling this as a
-front-steer car (the previous behaviour) made the simulation turn half as
-sharply as the hardware, so any gain tuned against it -- notably
-``WaypointController.steer_kp`` -- is hotter on the real robot than in sim.
-
-Integration is sub-stepped for accuracy at the 20 Hz control rate.
-
-Note the reference point: with symmetric counter-steer the body rotates about
-its own centre, so ``(x, y)`` tracks the chassis centre rather than the rear
-axle.
+With ``rear_steer_ratio = 1.0`` that is ``wheelbase / 2``; modelling it as a
+front-steer car made the simulation turn half as sharply, so gains tuned
+against it (notably ``WaypointController.steer_kp``) are hotter on the real
+robot. Integration is sub-stepped at the 20 Hz control rate, and ``(x, y)``
+tracks the chassis centre, not the rear axle.
 """
 
 from __future__ import annotations

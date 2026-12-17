@@ -1,31 +1,15 @@
 r"""What speed does the drivetrain actually deliver for a commanded speed?
 
-The bay exit commands a low speed and the encoder reads zero on many of its
-ticks (``diag_bag_bay_deadband``). That alone does not say the speed is too
-low -- a chassis wedged at full lock stalls at ANY commanded speed, and the two
-want opposite fixes: a deadband wants a higher number, a wedge wants a different
-manoeuvre. See ``adr:0076-drivetrain-and-steering-hardware`` for the measured
-verdict.
+Bins every tick by commanded speed and reports what ``/motor/drive_speed``
+did in each bin, split by phase (the bay exit is the only phase that commands
+0.10 m/s AND holds full lock). A DEADBAND shows a floor with clean tracking
+above it; a LOAD problem spreads the shortfall across bins or concentrates it
+in full-lock phases. Encoder is deg/s, converted on a 7 cm wheel; both series
+are compared as magnitudes (signed odometry cancels under a ratchet).
 
-The separator is whether the shortfall is specific to LOW commands. This bins
-every tick of a session by commanded speed and reports what
-``/motor/drive_speed`` did in each bin, so the response curve is visible:
+See ``adr:0076-drivetrain-and-steering-hardware``.
 
-* a DEADBAND shows a floor -- near-total stall below some commanded speed and
-  clean tracking above it, with the knee at the floor,
-* a LOAD problem shows shortfall spread across all bins, or concentrated in
-  the phases that steer at full lock rather than in the low-speed bins.
-
-Bins are also split by phase, because the bay exit is the only phase that
-commands 0.10 m/s AND holds full lock -- without the split, "slow at 0.10"
-and "slow while scrubbing" are the same column.
-
-Encoder is deg/s (``bag_drive_speed_is_deg_per_sec``), converted on a 7 cm
-wheel. Both series are compared as magnitudes: ``/motor/drive_speed`` sign
-conventions and the reverse legs would otherwise cancel
-(``signed_wheel_odometry_cancels_under_a_ratchet``).
-
-Usage::
+Usage:
 
     pixi run -e dev python scripts/bag/diag_bag_drive_response.py \
         data/live/runs/run_20260908_*
