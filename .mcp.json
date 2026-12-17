@@ -1,11 +1,11 @@
 {
   "mcpServers": {
-    "rdk": {
+    "rbg": {
       "args": [
         "mcp",
         "--read-only"
       ],
-      "command": "rdk"
+      "command": "rbg"
     },
     "rsk": {
       "args": [
