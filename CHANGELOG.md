@@ -11,6 +11,12 @@ para no perder su historia.
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- Los tests de paridad del simulador (`internal/sim/scenario`, etiqueta `integration`) tienen lane propia: `task go:test:integration` corre `go test -tags integration ./...`; el lado Python se auto-salta sin `VTITAN_SIM_PYTHON`. Los tests sin etiqueta no cambian. Solo tooling de tests: sin cambio en tiempo de ejecución.
+
 ## v1.3 (16 de diciembre de 2026)
 
 ### Changed
