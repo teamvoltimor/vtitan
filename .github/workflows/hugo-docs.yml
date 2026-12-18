@@ -12,13 +12,13 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3
+        uses: d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3
         with:
           hugo-version: "0.161.0"
           extended: true
@@ -33,13 +33,13 @@ jobs:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3
+        uses: d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3
         with:
           hugo-version: "0.161.0"
           extended: true

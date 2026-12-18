@@ -20,11 +20,11 @@ jobs:
       run:
         working-directory: src/python
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Robot is pixi-only (RoboStack). The unit subset has no ROS2/hardware
       # deps, so it runs in CI without a Pi.
-      - uses: prefix-dev/setup-pixi@v0.8.1
+      - uses: ba3bb36eb2066252b2363392b7739741bb777659 # v0.8.1
         with:
           manifest-path: src/python/pixi.toml
           environments: dev
@@ -55,13 +55,13 @@ jobs:
       run:
         working-directory: src/go
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # The lint step diffs against a pinned revision; a shallow clone
           # does not contain it.
           fetch-depth: 0
 
-      - uses: actions/setup-go@v5
+      - uses: 40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: src/go/go.mod
           cache-dependency-path: src/go/go.sum
@@ -84,7 +84,7 @@ jobs:
       # no baseline left to hide behind: a finding is fixed or carries a
       # //nolint with its reason.
       - name: Lint
-        uses: golangci/golangci-lint-action@v8
+        uses: 4afd733a84b1f43292c63897423277bb7f4313a9 # v8
         with:
           version: v2.13.2
           working-directory: src/go
@@ -100,9 +100,9 @@ jobs:
       run:
         working-directory: src/go
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-go@v5
+      - uses: 40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: src/go/go.mod
           cache-dependency-path: src/go/go.sum
@@ -111,7 +111,7 @@ jobs:
         with:
           token: ${{ secrets.GH_PRIVATE_MODULES_TOKEN }}
 
-      - uses: acifani/setup-tinygo@v2
+      - uses: db56321a62b9a67922bb9ac8f9d085e218807bb3 # v2
         with:
           tinygo-version: "0.42.0"
 
@@ -125,12 +125,12 @@ jobs:
       run:
         working-directory: src/go
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # buf breaking reads the base revision out of the local .git.
           fetch-depth: 0
 
-      - uses: bufbuild/buf-action@v1
+      - uses: 37ac33d8960807670a6e9719080e885197b09cc6 # v1
         with:
           setup_only: true
           version: 1.71.0
@@ -155,9 +155,9 @@ jobs:
     name: Config and docs - schema coverage, x-journal refs, doc drift
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-python@v5
+      - uses: a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -171,7 +171,7 @@ jobs:
       # each TOML key is described; it let five navigation DTOs fall behind
       # their schemas unnoticed. Regenerate with the pinned go-jsonschema and
       # fail on any difference.
-      - uses: actions/setup-go@v5
+      - uses: 40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: src/go/go.mod
           cache-dependency-path: src/go/go.sum
@@ -212,9 +212,9 @@ jobs:
       run:
         working-directory: other/apps/backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-go@v5
+      - uses: 40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: other/apps/backend/go.mod
           cache-dependency-path: other/apps/backend/go.sum
@@ -236,9 +236,9 @@ jobs:
       run:
         working-directory: other/apps/auto-annotator/api
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-go@v5
+      - uses: 40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: other/apps/auto-annotator/api/go.mod
           cache-dependency-path: other/apps/auto-annotator/api/go.sum
@@ -260,9 +260,9 @@ jobs:
       run:
         working-directory: other/apps/auto-annotator/ml-service
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
           enable-cache: true
 
@@ -286,9 +286,9 @@ jobs:
       run:
         working-directory: other/ml/hailo
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
         with:
           enable-cache: true
 
@@ -311,9 +311,9 @@ jobs:
       run:
         working-directory: other/apps/frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: 49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "26.5.0"
 
@@ -351,12 +351,12 @@ jobs:
             context: other/apps
             dockerfile: other/apps/backend/Dockerfile
     steps:
-      - uses: actions/checkout@v4
+      - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: 8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Build
-        uses: docker/build-push-action@v6
+        uses: 10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
@@ -367,7 +367,7 @@ jobs:
           cache-to: "type=gha,mode=max,scope=${{ matrix.image }}"
 
       - name: Trivy scan
-        uses: aquasecurity/trivy-action@0.35.0
+        uses: 57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
         with:
           image-ref: "${{ matrix.image }}:ci"
           format: table
