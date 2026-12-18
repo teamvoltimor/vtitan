@@ -57,6 +57,11 @@ tasks:
     cmds:
       - go test ./...
 
+  go:test:integration:
+    desc: "Run the Go robot module's tests with -tags integration, adding the internal/sim/scenario parity tests (Go runner vs the Python simulator); they self-skip unless VTITAN_SIM_PYTHON / the obstacles corpus is present."
+    cmds:
+      - go test -tags integration ./...
+
   # Downloads into a throwaway module cache so a missing GOPRIVATE or git auth
   # fails here instead of on a clean machine or CI. -modcacherw keeps the
   # cache deletable; `go clean -modcache` empties it before and after.
