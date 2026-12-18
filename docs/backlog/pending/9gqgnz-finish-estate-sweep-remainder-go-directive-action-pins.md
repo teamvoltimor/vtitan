@@ -10,6 +10,9 @@ topics:
 ## Landed 2026-12-18 (estate sweep, all GPG-signed, unpushed)
 - GH Actions SHA pins: `c7ef756d`
 - backlog item work: `d57d8824`, `bc81ead4`
+- test-split item `g2tqx1` closed: `9fc5e726` (go:test:integration lane +
+  goExclusions entry), `87e8aafc` (item moved to done; premise stale — suite
+  already tiered, findings recorded in the item)
 
 ## Remaining (blocked / needs follow-up)
 - GH Actions: 1 tag-pinned `uses:` lines remain (0 in dirty files):
