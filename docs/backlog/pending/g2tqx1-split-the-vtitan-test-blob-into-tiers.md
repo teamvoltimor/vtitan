@@ -6,9 +6,9 @@ topics:
     - testing
 ---
 
-The Go tests are one blob: 237 `_test.go` files, only 22 carrying `//go:build` tags; the Python side
-has 18451 `def test` functions across 575 files. The only task is `test:capped` — no unit/integration split and
-no fast lane, so the whole suite runs on every check.
+The Go tests are one blob: 237 `_test.go` files, only 22 carrying `//go:build` tags; the Python side carries
+~18.4k `def test` functions (623 files contain them). The test tasks (`test`) run everything — no
+unit/integration split and no fast lane.
 
 Goal: default lane fast; integration/slow opt-in via Go build tags and pytest markers.
 
