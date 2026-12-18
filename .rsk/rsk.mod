@@ -4,6 +4,8 @@ pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo
 
 [skills]
   adhd-mode = "*"
+  app-planner = "*"
+  app-reviewer = "*"
   blast-radius-reviewer = "*"
   ci-cd-architect = "*"
   cli-tool-architect = "*"
@@ -38,5 +40,3 @@ pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo
   typescript-architect = "*"
   ui-ux-architect = "*"
   unslop = "*"
-  web-app-planner = "*"
-  web-app-reviewer = "*"
