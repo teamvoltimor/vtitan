@@ -8,7 +8,7 @@ import (
 )
 
 // benchInput builds a symmetric 2.0 m-wide layout on a 4.0 m track, matching
-// cmd/track-navigator's default bench geometry, with a resolved CCW direction.
+// cmd/tracknavigator's default bench geometry, with a resolved CCW direction.
 func benchInput(maxCoordM, chassisWidthM float64) PlannerInput {
 	geom := trackmodel.CorridorGeometryFromWidths(map[trackmodel.Section]float64{
 		trackmodel.North: 2.0,

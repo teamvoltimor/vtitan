@@ -1,5 +1,5 @@
 // Package foxglovetest provides the wire shapes shared by the Foxglove
-// protocol tests in pkg/foxglove and cmd/foxglove-bridge. It mirrors
+// protocol tests in pkg/foxglove and cmd/foxglovebridge. It mirrors
 // only the parts of the JSON protocol those tests decode, keeping the
 // camelCase tags the Foxglove spec mandates rather than the snake_case
 // this repo otherwise prefers for JSON.

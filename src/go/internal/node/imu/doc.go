@@ -1,8 +1,8 @@
 // Package imu publishes BNO08x UART-RVC readings on the vtitan.sensor.v1.imu
-// subject, shared by cmd/imu-node (bench/dev, standalone) and cmd/pi5 (the
-// combined board binary). It was extracted from cmd/imu-node once a second
+// subject, shared by cmd/imunode (bench/dev, standalone) and cmd/pi5 (the
+// combined board binary). It was extracted from cmd/imunode once a second
 // real caller needed the identical loop, for the same reason
-// internal/node/motor was extracted from cmd/motor-node -- see that package's
+// internal/node/motor was extracted from cmd/motornode -- see that package's
 // doc.go.
 //
 // The split follows the same rule as everywhere else in this tree:

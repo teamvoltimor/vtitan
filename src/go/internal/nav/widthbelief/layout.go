@@ -18,7 +18,7 @@ import (
 // It lives here rather than in internal/nav/navigator because it is a HOST
 // concern in the Python original too: CoreNavigator drives a path it is
 // given, and the node owns the belief that produces one. Both Go hosts (the
-// simulator's NativeRunner and cmd/track-navigator) need the identical loop,
+// simulator's NativeRunner and cmd/tracknavigator) need the identical loop,
 // so it is written once here instead of twice at the two composition roots.
 type Layout struct {
 	logger    *slog.Logger

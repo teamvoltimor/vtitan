@@ -1,5 +1,5 @@
 // Package capture runs the per-run video + photo capture loop, shared by
-// cmd/capture-node (standalone) and cmd/pi5 (as a supervised goroutine). It
+// cmd/capturenode (standalone) and cmd/pi5 (as a supervised goroutine). It
 // opens a camera.Driver, records into a recording.RunRecorder, and on each tick
 // submits a frame to the video encoder and (optionally) saves a dataset photo.
 package capture

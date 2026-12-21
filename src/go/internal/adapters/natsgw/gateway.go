@@ -21,7 +21,7 @@
 //
 // The pull-cache shape (subscribe once, store latest under a sync.RWMutex,
 // serve each Get* from the cache) is copied verbatim from
-// cmd/telemetry-node/main.go's natsSource, the one production implementation
+// cmd/telemetrynode/main.go's natsSource, the one production implementation
 // of this exact "read live state from a push transport" pattern; the
 // diag.Aggregator doc comment predicted this adapter before it was built.
 package natsgw

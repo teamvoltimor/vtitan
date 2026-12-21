@@ -29,7 +29,7 @@ const DefaultBackendAddr = "127.0.0.1:50051"
 // on vtitan.ui.v1.button_event, until ctx is done or the command channel hits
 // an unrecoverable error.
 //
-// Shared by cmd/state-machine (bench/dev, standalone) and cmd/pi5, which
+// Shared by cmd/statemachine (bench/dev, standalone) and cmd/pi5, which
 // supervises it. Run owns the NATS connection and the backend client, so a
 // supervised restart redials both rather than inheriting a dead channel --
 // the backend going away and coming back is the expected case here, not an

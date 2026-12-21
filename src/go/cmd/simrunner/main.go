@@ -1,4 +1,4 @@
-// Command sim-runner orchestrates N scenario runs concurrently (Obstacles
+// Command simrunner orchestrates N scenario runs concurrently (Obstacles
 // and Open corpora) against the existing Python simulator, for sim-corpus
 // parity testing against the Python baseline (see
 // adr:0068-go-parallel-track-single-cutover, "Simulation" and "Testing"
@@ -33,7 +33,7 @@ import (
 	"github.com/teamvoltimor/vtitan/src/go/internal/simgen/simconfig"
 )
 
-// cliConfig holds every flag sim-runner accepts. Nothing about which
+// cliConfig holds every flag simrunner accepts. Nothing about which
 // interpreter/script/corpus/concurrency to use is hardcoded — a deployment
 // (dev box vs. CI vs. a future pixi-managed runner) may reasonably want to
 // override any of it.
@@ -113,18 +113,18 @@ const (
 	exitError = 1
 )
 
-// newRootCmd builds the sim-runner cobra command. Flags bind directly into
+// newRootCmd builds the simrunner cobra command. Flags bind directly into
 // cfg; which flags are required depends on the others, so the rules live in
 // validate rather than in cobra's unconditional MarkFlagRequired.
 func newRootCmd(cfg *cliConfig, logger *slog.Logger, stdout io.Writer) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "sim-runner",
+		Use:   "simrunner",
 		Short: "Run a scenario corpus concurrently against the Python simulator",
-		Long: "sim-runner orchestrates N scenario runs concurrently (Obstacles and Open corpora)\n" +
+		Long: "simrunner orchestrates N scenario runs concurrently (Obstacles and Open corpora)\n" +
 			"against the existing Python simulator, for sim-corpus parity testing against the\n" +
 			"Python baseline. It does not reimplement any simulation math — each scenario run\n" +
 			"is a subprocess call into scripts/sim/run_scenario.py.",
-		Example: "  sim-runner --corpus ./corpus --script ../robot/scripts/sim/run_scenario.py \\\n" +
+		Example: "  simrunner --corpus ./corpus --script ../robot/scripts/sim/run_scenario.py \\\n" +
 			"    --workdir ../robot --base-args run,-e,dev,python",
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -320,15 +320,15 @@ func validate(cfg cliConfig) error {
 	switch cfg.openSpace {
 	case openSpaceNone:
 		if cfg.corpusPath == "" {
-			return errors.New("sim-runner: one of --corpus or --open-space is required")
+			return errors.New("simrunner: one of --corpus or --open-space is required")
 		}
 	case openSpaceFull, openSpace128, openSpaceBalanced:
 		if cfg.corpusPath != "" {
-			return errors.New("sim-runner: --corpus and --open-space are mutually exclusive")
+			return errors.New("simrunner: --corpus and --open-space are mutually exclusive")
 		}
 	default:
 		return fmt.Errorf(
-			"sim-runner: unknown --open-space %q (want %q, %q or %q)",
+			"simrunner: unknown --open-space %q (want %q, %q or %q)",
 			cfg.openSpace, openSpaceFull, openSpaceBalanced, openSpace128,
 		)
 	}
@@ -339,17 +339,17 @@ func validate(cfg cliConfig) error {
 		// --command, --base-args and --python-path are all inert; only the
 		// transport emulation has values to reject.
 		if err := transportFor(cfg).Validate(); err != nil {
-			return fmt.Errorf("sim-runner: %w", err)
+			return fmt.Errorf("simrunner: %w", err)
 		}
 		if _, err := sensorModelsFor(cfg); err != nil {
 			return err
 		}
 	case runnerPython, "":
 		if cfg.scriptPath == "" || cfg.workDir == "" {
-			return errors.New("sim-runner: --runner python needs --script and --workdir")
+			return errors.New("simrunner: --runner python needs --script and --workdir")
 		}
 	default:
-		return fmt.Errorf("sim-runner: unknown --runner %q (want 'python' or 'native')", cfg.runner)
+		return fmt.Errorf("simrunner: unknown --runner %q (want 'python' or 'native')", cfg.runner)
 	}
 	return nil
 }
@@ -362,7 +362,7 @@ func resolveCorpus(logger *slog.Logger, cfg cliConfig) (scenarios []corpus.Scena
 	if cfg.openSpace == openSpaceNone {
 		loaded, loadErr := corpus.Load(cfg.corpusPath)
 		if loadErr != nil {
-			return nil, noop, fmt.Errorf("sim-runner: loading corpus: %w", loadErr)
+			return nil, noop, fmt.Errorf("simrunner: loading corpus: %w", loadErr)
 		}
 		logger.Info("loaded corpus", "path", cfg.corpusPath, "scenarios", len(loaded))
 		return loaded, noop, nil
@@ -378,11 +378,11 @@ func resolveCorpus(logger *slog.Logger, cfg cliConfig) (scenarios []corpus.Scena
 	}
 	robot, err := simconfig.LoadRobot(configRoot, profiles)
 	if err != nil {
-		return nil, noop, fmt.Errorf("sim-runner: loading robot: %w", err)
+		return nil, noop, fmt.Errorf("simrunner: loading robot: %w", err)
 	}
 	track, err := simconfig.LoadTrack(configRoot, robot.RobotWidth)
 	if err != nil {
-		return nil, noop, fmt.Errorf("sim-runner: loading track: %w", err)
+		return nil, noop, fmt.Errorf("simrunner: loading track: %w", err)
 	}
 
 	params := opencorpus.Space(track, robot)
@@ -392,7 +392,7 @@ func resolveCorpus(logger *slog.Logger, cfg cliConfig) (scenarios []corpus.Scena
 	case openSpaceBalanced:
 		balanced, balErr := opencorpus.Balanced128(track, robot, cfg.openSeed)
 		if balErr != nil {
-			return nil, noop, fmt.Errorf("sim-runner: %w", balErr)
+			return nil, noop, fmt.Errorf("simrunner: %w", balErr)
 		}
 		params = balanced
 	}
@@ -402,7 +402,7 @@ func resolveCorpus(logger *slog.Logger, cfg cliConfig) (scenarios []corpus.Scena
 	if dir == "" {
 		tmp, mkErr := os.MkdirTemp("", "vtitan-open-space-")
 		if mkErr != nil {
-			return nil, noop, fmt.Errorf("sim-runner: creating a temp corpus directory: %w", mkErr)
+			return nil, noop, fmt.Errorf("simrunner: creating a temp corpus directory: %w", mkErr)
 		}
 		dir = tmp
 		cleanup = func() {
@@ -415,7 +415,7 @@ func resolveCorpus(logger *slog.Logger, cfg cliConfig) (scenarios []corpus.Scena
 	generated, writeErr := opencorpus.Write(track, robot, dir, params, startconditions.DefaultConfig())
 	if writeErr != nil {
 		cleanup()
-		return nil, noop, fmt.Errorf("sim-runner: generating the Open corpus: %w", writeErr)
+		return nil, noop, fmt.Errorf("simrunner: generating the Open corpus: %w", writeErr)
 	}
 	logger.Info("generated Open corpus", "space", cfg.openSpace, "dir", dir, "scenarios", len(generated))
 	return generated, cleanup, nil
@@ -468,7 +468,7 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig, stdout io.Writ
 		if cfg.record {
 			root, rootErr := scenario.SimRunsRootFor(cfg.recordDir, time.Now())
 			if rootErr != nil {
-				return fmt.Errorf("sim-runner: resolving record root: %w", rootErr)
+				return fmt.Errorf("simrunner: resolving record root: %w", rootErr)
 			}
 			recordRoot = root
 			logger.Info("recording runs", "dir", recordRoot)
@@ -495,12 +495,12 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig, stdout io.Writ
 			Timeout:    cfg.timeout,
 		})
 		if rerr != nil {
-			return fmt.Errorf("sim-runner: %w", rerr)
+			return fmt.Errorf("simrunner: %w", rerr)
 		}
 		runner = r
 	default:
 		// Unreachable: validate rejects any other value first.
-		return fmt.Errorf("sim-runner: unknown --runner %q (want 'python' or 'native')", cfg.runner)
+		return fmt.Errorf("simrunner: unknown --runner %q (want 'python' or 'native')", cfg.runner)
 	}
 
 	orchestrator, err := scenario.NewOrchestrator(
@@ -508,17 +508,17 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig, stdout io.Writ
 		scenario.OrchestratorConfig{Concurrency: cfg.concurrency},
 	)
 	if err != nil {
-		return fmt.Errorf("sim-runner: %w", err)
+		return fmt.Errorf("simrunner: %w", err)
 	}
 
 	report, runErr := orchestrator.Run(ctx, scenarios)
 	printReport(stdout, report, cfg.jsonOutput)
 	if runErr != nil {
-		return fmt.Errorf("sim-runner: %w", runErr)
+		return fmt.Errorf("simrunner: %w", runErr)
 	}
 	if errored := countErrored(report); errored > 0 {
 		return fmt.Errorf(
-			"sim-runner: %d of %d scenarios failed to produce a result",
+			"simrunner: %d of %d scenarios failed to produce a result",
 			errored,
 			len(report.Results),
 		)
@@ -541,7 +541,7 @@ func printReport(stdout io.Writer, report scenario.Report, asJSON bool) {
 		encoder := json.NewEncoder(stdout)
 		encoder.SetIndent("", "  ")
 		if err := encoder.Encode(report); err != nil {
-			fmt.Fprintf(os.Stderr, "sim-runner: encoding report: %v\n", err)
+			fmt.Fprintf(os.Stderr, "simrunner: encoding report: %v\n", err)
 		}
 		return
 	}
@@ -591,7 +591,7 @@ func mainWithExitCode() int {
 	cmd.SetArgs(os.Args[1:])
 
 	if err := cmd.ExecuteContext(ctx); err != nil {
-		logger.Error("sim-runner run failed", "error", err)
+		logger.Error("simrunner run failed", "error", err)
 		return exitError
 	}
 	return exitOK

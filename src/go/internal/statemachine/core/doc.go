@@ -6,7 +6,7 @@
 // reasons, and the transition rules between them, driven entirely by
 // TransitionTo calls from whatever owns the real BOOT_CHECK/READY/
 // RACING/FINISHED orchestration loop (state_machine_node.py today; a
-// future cmd/state-machine node once NATS wiring lands, per
+// future cmd/statemachine node once NATS wiring lands, per
 // adr:0068-go-parallel-track-single-cutover step 5).
 //
 // The four states are:

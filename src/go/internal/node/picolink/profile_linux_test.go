@@ -72,7 +72,7 @@ func TestHello_ConfigMatchesShippedProfile(t *testing.T) {
 }
 
 // With no encoder.toml the board still configures, and odometry is skipped
-// with a warning, as cmd/pi-zero does. The tree is the shipped one with
+// with a warning, as cmd/pizero does. The tree is the shipped one with
 // encoder.toml left out.
 func TestSessionConfigFor_WithoutEncoder(t *testing.T) {
 	t.Setenv(profile.EnvVar, shippedProfile)

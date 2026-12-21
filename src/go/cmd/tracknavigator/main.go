@@ -1,4 +1,4 @@
-// Command track-navigator wires the nav stack (track model, corridor-width
+// Command tracknavigator wires the nav stack (track model, corridor-width
 // belief, navigator) to live NATS topics, for both isolated bench testing
 // and as the real Pi 5 navigator process (a sibling of lidar-node/imu-node/
 // motor-node under systemd, matching Python's track_navigator_node running
@@ -7,7 +7,7 @@
 // It wires the NATS-backed controllers.HardwareGateway (internal/adapters/natsgw)
 // to the navigator composition root (internal/nav/navigator) and drives Step at
 // the nav control rate. The gateway subscribes to vtitan.sensor.v1.scan and
-// vtitan.sensor.v1.imu (published by cmd/lidar-node and the IMU node) plus
+// vtitan.sensor.v1.imu (published by cmd/lidarnode and the IMU node) plus
 // vtitan.actuation.v1.joint_states (the motor node's encoder feedback, which
 // supplies the wheel odometry bay exit bounds its legs by), estimates
 // pose in-process via localization.LidarLocalizer, and publishes drive commands
@@ -41,7 +41,7 @@ import (
 	nodenav "github.com/teamvoltimor/vtitan/src/go/internal/node/nav"
 )
 
-// cliConfig holds every flag track-navigator accepts.
+// cliConfig holds every flag tracknavigator accepts.
 type cliConfig struct {
 	cmdkit.Common
 
@@ -51,7 +51,7 @@ type cliConfig struct {
 	record    bool
 }
 
-// exit codes: 0 means track-navigator ran and shut down cleanly (including via
+// exit codes: 0 means tracknavigator ran and shut down cleanly (including via
 // SIGINT/SIGTERM). 1 means it could not start or hit an unrecoverable runtime
 // error.
 const (
@@ -61,9 +61,9 @@ const (
 
 func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "track-navigator",
+		Use:   "tracknavigator",
 		Short: "Run the nav stack (navigator + controllers) against live NATS topics",
-		Long: "track-navigator wires the NATS-backed controllers.HardwareGateway to the\n" +
+		Long: "tracknavigator wires the NATS-backed controllers.HardwareGateway to the\n" +
 			"navigator composition root, subscribes to scan/IMU, estimates pose in-process,\n" +
 			"and steps the navigator (publishing AckermannCmd) at --rate-hz.",
 		SilenceUsage:  true,
@@ -75,13 +75,13 @@ func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 
 	flags := cmd.Flags()
 	cfg.RegisterNATSURL(flags)
-	cfg.RegisterNodeName(flags, "track-navigator")
+	cfg.RegisterNodeName(flags, "tracknavigator")
 	flags.Float64Var(&cfg.rateHz, "rate-hz", nodenav.DefaultRateHz, "navigator Step rate")
 	flags.BoolVar(
 		&cfg.record,
 		"record",
 		false,
-		"record the run to other/data/live/runs as a run_<stamp>/ (MCAP bag of /scan + /nav_debug); video/photos are captured separately by cmd/capture-node",
+		"record the run to other/data/live/runs as a run_<stamp>/ (MCAP bag of /scan + /nav_debug); video/photos are captured separately by cmd/capturenode",
 	)
 	cfg.RegisterRunsRoot(flags, "runs root dir for --record (default: repo-root other/data/live/runs)")
 	cfg.RegisterConfigRoot(flags,
@@ -119,7 +119,7 @@ func mainWithExitCode() int {
 	cmd.SetArgs(os.Args[1:])
 
 	if err := cmd.ExecuteContext(ctx); err != nil {
-		logger.Error("track-navigator run failed", "error", err)
+		logger.Error("tracknavigator run failed", "error", err)
 		return exitError
 	}
 	return exitOK

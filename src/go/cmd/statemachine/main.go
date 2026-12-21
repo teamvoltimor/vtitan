@@ -1,6 +1,6 @@
 //go:build linux
 
-// Command state-machine is a bench/dev single-subsystem binary for the
+// Command statemachine is a bench/dev single-subsystem binary for the
 // robot state machine, sharing the same internal packages as cmd/pi5 — used
 // for isolated bench testing and local debugging without the whole board
 // binary.
@@ -28,7 +28,7 @@ import (
 	"github.com/teamvoltimor/vtitan/src/go/pkg/transport/nats"
 )
 
-// cliConfig holds every flag state-machine accepts.
+// cliConfig holds every flag statemachine accepts.
 type cliConfig struct {
 	cmdkit.Common
 
@@ -36,7 +36,7 @@ type cliConfig struct {
 	robotID     string
 }
 
-// exit codes: 0 means state-machine ran and shut down cleanly (including
+// exit codes: 0 means statemachine ran and shut down cleanly (including
 // via SIGINT/SIGTERM). 1 means it could not start or hit an unrecoverable
 // runtime error.
 const (
@@ -46,9 +46,9 @@ const (
 
 func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "state-machine",
+		Use:   "statemachine",
 		Short: "Dispatch backend RobotCommands and publish synthetic button events over NATS",
-		Long: "state-machine dials the backend's RobotCommandService, dispatches every\n" +
+		Long: "statemachine dials the backend's RobotCommandService, dispatches every\n" +
 			"received command through internal/statemachine/command.Dispatcher, and\n" +
 			"publishes synthetic button events on vtitan.ui.v1.button_event for\n" +
 			"start/stop/emergency-stop commands. Backend-channel administrative\n" +
@@ -63,7 +63,7 @@ func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 
 	flags := cmd.Flags()
 	cfg.RegisterNATSURL(flags)
-	cfg.RegisterNodeName(flags, "state-machine")
+	cfg.RegisterNodeName(flags, "statemachine")
 	flags.StringVar(
 		&cfg.backendAddr,
 		"backend-addr",
@@ -117,7 +117,7 @@ func mainWithExitCode() int {
 	cmd.SetArgs(os.Args[1:])
 
 	if err := cmd.ExecuteContext(ctx); err != nil {
-		logger.Error("state-machine run failed", "error", err)
+		logger.Error("statemachine run failed", "error", err)
 		return exitError
 	}
 	return exitOK

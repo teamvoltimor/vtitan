@@ -11,7 +11,7 @@ import (
 
 // NATSButtonSink implements command.ButtonSink by publishing a synthetic
 // ButtonEvent on the same vtitan.ui.v1.button_event subject the physical
-// button driver publishes real presses to (see cmd/pi-zero's buttonLoop) --
+// button driver publishes real presses to (see cmd/pizero's buttonLoop) --
 // the Go analog of command_channel.py's `_button_pub` rclpy Publisher.
 type NATSButtonSink struct {
 	pub *nats.Publisher[*uiv1.ButtonEvent]

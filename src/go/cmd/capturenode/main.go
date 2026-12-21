@@ -1,4 +1,4 @@
-// Command capture-node records a robot run's video + periodic photos from a
+// Command capturenode records a robot run's video + periodic photos from a
 // camera, starting on process boot -- matching the Python robot's "record from
 // power-on" behavior. The actual capture loop lives in internal/node/capture so
 // cmd/pi5 can run it as a supervised goroutine too.
@@ -42,7 +42,7 @@ func run() int {
 		source        = flag.String("source", camera.SourceSynthetic, "capture backend: v4l2|topic|synthetic")
 		device        = flag.String("device", "/dev/video0", "V4L2 device node (v4l2 backend)")
 		natsURL       = flag.String("nats-url", nats.DefaultDevURL, "nats-server URL (topic backend)")
-		nodeName      = flag.String("name", "capture-node", "NATS client name")
+		nodeName      = flag.String("name", "capturenode", "NATS client name")
 		runsRoot      = flag.String("runs-root", "", "runs root dir (default: repo-root other/data/live/runs)")
 		fps           = flag.Float64("fps", defaultFPS, "capture/video frame rate")
 		photoInterval = flag.Duration(
@@ -77,7 +77,7 @@ func run() int {
 	}
 
 	if err := capture.Run(ctx, cfg, logger); err != nil && !errors.Is(err, context.Canceled) {
-		logger.Error("capture-node: run failed", "error", err)
+		logger.Error("capturenode: run failed", "error", err)
 		return 1
 	}
 	return 0

@@ -16,7 +16,7 @@ import (
 // Python-only, see internal/telemetry/diag.Detection's doc comment), and
 // "the telemetry channel" is this same backend gRPC connection's sibling
 // ingest stream, which in the Go architecture runs as a separate process
-// (cmd/telemetry-node) rather than an in-process toggle -- disabling it
+// (cmd/telemetrynode) rather than an in-process toggle -- disabling it
 // from here would mean signaling across a process boundary this tree
 // doesn't have a mechanism for yet. Both are real, scoped follow-ups, not
 // oversights -- this sink exists so Dispatch's behavior for them is

@@ -17,7 +17,7 @@ const DefaultCommandTimeout = nodemotor.DefaultCommandTimeout
 
 // LoadProfile resolves a Profile from configRoot and the active hardware
 // profile (VTITAN_HARDWARE_PROFILE), calling the same resolvers the Zero's
-// cmd/pi-zero calls, so the two boards cannot read the profile differently.
+// cmd/pizero calls, so the two boards cannot read the profile differently.
 //
 // Steering and servo are required, as on the Zero: neither the linkage ratio
 // nor the servo's range has a default that is safe to guess. The encoder is

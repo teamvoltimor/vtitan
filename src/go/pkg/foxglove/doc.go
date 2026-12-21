@@ -12,6 +12,6 @@
 // telemetry use case doesn't need -- see the protocol's own spec at
 // https://github.com/foxglove/ws-protocol for the full surface.
 //
-// This package owns the WIRE PROTOCOL only. cmd/foxglove-bridge owns
+// This package owns the WIRE PROTOCOL only. cmd/foxglovebridge owns
 // deciding WHAT to bridge (which NATS subjects, which protobuf types).
 package foxglove

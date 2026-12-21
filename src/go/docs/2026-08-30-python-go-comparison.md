@@ -102,18 +102,18 @@ are still unported (Gap 1), but blind *navigation* itself is largely in Go.
 | 2026-08-29 | go | ddb4ea84 | port waypoint geometry/class/assembly | native |
 | 2026-08-29 | go | 5844ef6d | port direction estimator + track geometry | native |
 | 2026-08-29 | go | 3efd2679 | golangci-lint install + clear findings | native |
-| 2026-08-29 | go | 34336dc2 | cmd/state-machine gRPC client to backend | native |
+| 2026-08-29 | go | 34336dc2 | cmd/statemachine gRPC client to backend | native |
 | 2026-08-29 | go | 49bc4c8b | viper config -> full specs/track/drivers | native |
 | 2026-08-29 | go | d35e5570 | internal/config/profile + motor/LIDAR wiring | native |
 | 2026-08-29 | go | f1c60f84 | centralize NATS subjects/URL, shared motor loop | native |
-| 2026-08-29 | go | e168e4bc | assemble cmd/pi-zero (motor+button+OLED) | native |
+| 2026-08-29 | go | e168e4bc | assemble cmd/pizero (motor+button+OLED) | native |
 | 2026-08-29 | go | 8dde0174 | sd_notify abstract-socket test vs real listener | native |
 | 2026-08-29 | go | 00bf79f6 | merge internal/supervise implementation | native |
 | 2026-08-29 | go | 0783fe14 | supervise pkg (restart + sd_notify) | native |
-| 2026-08-29 | go | acbba131 | cmd/telemetry-node + diag.Aggregator on NATS | native |
+| 2026-08-29 | go | acbba131 | cmd/telemetrynode + diag.Aggregator on NATS | native |
 | 2026-08-29 | go | 40aae82d | button_event + telemetry_summary proto | native |
 | 2026-08-29 | go | 8e34a8a6 | wire cmd/imu+lidar-node on NATS | native |
-| 2026-08-29 | go | 31e35a04 | wire cmd/motor-node on NATS | native |
+| 2026-08-29 | go | 31e35a04 | wire cmd/motornode on NATS | native |
 | 2026-08-29 | go | 19bdff64 | NATS transport layer Pub/Sub[T] | native |
 | 2026-08-29 | go | 5df9fe88 | core state machine + cmd/telemetry plumbing | native |
 | 2026-08-29 | go | b61b6b0a | golines formatting in sim-runner | native |
@@ -253,8 +253,8 @@ No measurements exist yet for either program. Plan to capture them:
 | Program | Original (Python) | Port (Go) |
 |---------|-------------------|-----------|
 | nav stack | `core_navigator` + ROS2 nodes | `cmd/navigator` (Go) |
-| sim | `scripts/sim/run_scenario.py` | `cmd/sim-runner` (native runner, once ported) |
-| motor/imu | `motor_node.py` / `uart_rvc_node.py` | `cmd/motor-node` / `cmd/imu-node` |
+| sim | `scripts/sim/run_scenario.py` | `cmd/simrunner` (native runner, once ported) |
+| motor/imu | `motor_node.py` / `uart_rvc_node.py` | `cmd/motornode` / `cmd/imunode` |
 
 ### Expected vs measured
 The "expected" column is the architectural reasoning (NOT measured). Fill the
@@ -330,7 +330,7 @@ The Go tree has **no provisioner today** - `go.mod` only, native binaries per
    coupling entirely. No pixi env, no DDS, no RoboStack.
 2. **systemd units per Go node** - mirror the Python units but launch the Go
    binary instead of `pixi run launch-...`. The Go `foxglove-bridge`
-   (`cmd/foxglove-bridge`, currently stubbed) is the NATS→Foxglove replacement
+   (`cmd/foxglovebridge`, currently stubbed) is the NATS→Foxglove replacement
    for the Python backend bridge; the per-role nodes (`motor-node`, `imu-node`,
    `navigator`) map 1:1 onto the Python `launch-rpi5`/`launch-rpi-zero` roles.
 3. **Config parity** - Go reads `internal/config/profile` TOMLs; ship the same
@@ -416,8 +416,8 @@ mixed-mode later once a ROS2↔NATS adapter exists.
 Each prompt is an agent task. Files written dictate what can run concurrently.
 
 ### Conflict rules (why the waves are shaped this way)
-- `cmd/sim-runner/main.go` would be edited by both §4 (pprof flags) and §5a
-  (`--runner` flag) → **§4 must write a standalone `cmd/bench-harness` instead
+- `cmd/simrunner/main.go` would be edited by both §4 (pprof flags) and §5a
+  (`--runner` flag) → **§4 must write a standalone `cmd/benchharness` instead
   of touching `sim-runner`**, so §4 and §5a never collide.
 - `test/bagreplay` parity extension (§3b) compares the native runner → waits
   for §5a.
@@ -430,13 +430,13 @@ Each prompt is an agent task. Files written dictate what can run concurrently.
 | A | §1 ledger: git log since 08-28 both trees, append rows to ledger, mark Go-counterpart status, update `Last updated`. | plan doc only |
 | B | §2 config map: field-by-field diff `internal/config/profile/*` vs `shared/config/**` + `src/config/**`; list unported sim fields. | plan doc only |
 | C | §3a coverage map: which ported packages have `*_test.go` + one-line assertion summary. | plan doc only |
-| D | §5c files: write `scripts/provisioning/build-go.sh` (CGO_ENABLED=0 GOOS=linux GOARCH=arm64) + `systemd/vtitan-go-pi5.service`, `vtitan-go-pi-zero.service`, `vtitan-robot@.service` template; replicate BTS7960 ExecStopPost. | new shell + systemd files |
+| D | §5c files: write `scripts/provisioning/build-go.sh` (CGO_ENABLED=0 GOOS=linux GOARCH=arm64) + `systemd/vtitan-go-pi5.service`, `vtitan-go-pizero.service`, `vtitan-robot@.service` template; replicate BTS7960 ExecStopPost. | new shell + systemd files |
 
 ### Wave 1 - parallel (disjoint Go code; §4 uses standalone cmd)
 | Agent | Prompt | Touches |
 |-------|--------|---------|
-| E | §4 bench code: `internal/sim/scenario/bench_test.go`, `internal/nav/navigator/bench_test.go` (ns/op Step + raycast); **new `cmd/bench-harness`** with `--cpuprofile`/`--memprofile` running a fixed Obstacles scenario. No edit to `sim-runner`. | `internal/sim`, `internal/nav/navigator`, new `cmd/bench-harness` |
-| F | §5a harness: `internal/sim/harness` (SimHardwareGateway impl of controllers.HardwareGateway: pose/scan/drive + kinematics advance + raycast noise), `internal/sim/scenario/native_runner.go` (Runner impl → scenario.Result), `--runner native|python` flag in `cmd/sim-runner/main.go`. | `internal/sim/harness` (new), `internal/sim/scenario/native_runner.go` (new), `cmd/sim-runner/main.go` |
+| E | §4 bench code: `internal/sim/scenario/bench_test.go`, `internal/nav/navigator/bench_test.go` (ns/op Step + raycast); **new `cmd/benchharness`** with `--cpuprofile`/`--memprofile` running a fixed Obstacles scenario. No edit to `sim-runner`. | `internal/sim`, `internal/nav/navigator`, new `cmd/benchharness` |
+| F | §5a harness: `internal/sim/harness` (SimHardwareGateway impl of controllers.HardwareGateway: pose/scan/drive + kinematics advance + raycast noise), `internal/sim/scenario/native_runner.go` (Runner impl → scenario.Result), `--runner native|python` flag in `cmd/simrunner/main.go`. | `internal/sim/harness` (new), `internal/sim/scenario/native_runner.go` (new), `cmd/simrunner/main.go` |
 | G | §5b blind: `internal/nav/signrouter/discovery.go` (ObservedSignMap + pinhole `_detection_to_world` + `detection_to_observation`), navigator `BLIND_CREEP` phase, `directionestimator` infer, `startmeasurement` believed-offset, `SignRouter.discover`. | `internal/nav/signrouter`, `navigator`, `directionestimator`, `startmeasurement` |
 
 ### Wave 2 - sequential (depend on Wave 0/1)
@@ -470,7 +470,7 @@ Each prompt is an agent task. Files written dictate what can run concurrently.
 - Inputs: `systemd/vtitan-pi5.service`, `vtitan-pi-zero.service`; `scripts/provisioning/deploy-to-pi5.sh`.
 - Output: `scripts/provisioning/build-go.sh` (CGO_ENABLED=0, GOOS=linux,
   GOARCH=arm64, copy bins + `configs/profiles/`); `systemd/vtitan-go-pi5.service`,
-  `vtitan-go-pi-zero.service`; `vtitan-robot@.service` template (STACK=python|go);
+  `vtitan-go-pizero.service`; `vtitan-robot@.service` template (STACK=python|go);
   BTS7960 ExecStopPost replicated (or motor-node drives pins low on SIGINT/SIGTERM).
 - Done when: units + script present; `go build ./...` unaffected; no Go source edited.
 
@@ -479,8 +479,8 @@ Each prompt is an agent task. Files written dictate what can run concurrently.
   `internal/sim/kinematics`.
 - Output: `internal/sim/scenario/bench_test.go` (N-step scenario, ns/op);
   `internal/nav/navigator/bench_test.go` (Step + raycast ns/op); **new**
-  `cmd/bench-harness` with `--cpuprofile`/`--memprofile` running fixed Obstacles
-  scenario → writes pprof files. NO edit to `cmd/sim-runner`.
+  `cmd/benchharness` with `--cpuprofile`/`--memprofile` running fixed Obstacles
+  scenario → writes pprof files. NO edit to `cmd/simrunner`.
 - Done when: `go test -bench ./...` passes; `bench-harness` builds.
 
 **F - §5a harness**
@@ -492,7 +492,7 @@ Each prompt is an agent task. Files written dictate what can run concurrently.
   ground-truth, GetLidarScan raycast+noise+dropout, PublishDrive kinematics advance,
   optional wall_heading localization); `internal/sim/scenario/native_runner.go`
   (Runner → builds harness+navigator, loops Step, scores Result); `--runner
-  native|python` flag in `cmd/sim-runner/main.go` (default python until parity).
+  native|python` flag in `cmd/simrunner/main.go` (default python until parity).
 - Done when: `go test ./...` green; native runner produces `Result` matching
   python on a smoke corpus (parity gate).
 
@@ -532,5 +532,5 @@ Wave 0:  A ║ B ║ C ║ D          (all parallel)
 Wave 1:  E ║ F ║ G              (all parallel; E uses standalone cmd)
 Wave 2:  H(after F)  I(after E)  J(after B + E/F/G compile)
 ```
-Hard rules: §4 → standalone `cmd/bench-harness` (never edit `sim-runner`);
+Hard rules: §4 → standalone `cmd/benchharness` (never edit `sim-runner`);
 §3b waits for §5a; §5c flip waits for §2 + compile.

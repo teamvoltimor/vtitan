@@ -4,7 +4,7 @@ package hardware
 
 type HardwareBoard struct {
 	// Which actuation board drives the steering servo and the drive motor: zero (the
-	// Pi Zero, cmd/pi-zero) or pico2 (a Pico 2 on a serial link, served by cmd/pi5's
+	// Pi Zero, cmd/pizero) or pico2 (a Pico 2 on a serial link, served by cmd/pi5's
 	// picolink). Selected by the pico2 hardware profile, not edited here.
 	Kind HardwareBoardKind `json:"kind" yaml:"kind" mapstructure:"kind"`
 

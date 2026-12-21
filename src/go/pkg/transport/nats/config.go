@@ -15,7 +15,7 @@ type Config struct {
 	URL string `validate:"required"`
 	// Name identifies this client to the server (visible in nats-server's
 	// own monitoring/connz output) -- set it to the binary name
-	// (cmd/pi5, cmd/pi-zero, cmd/lidar-node, ...) so a connection shows up
+	// (cmd/pi5, cmd/pizero, cmd/lidarnode, ...) so a connection shows up
 	// as something a human can actually identify.
 	Name string `validate:"required"`
 	// ReconnectWait is how long the client waits between reconnect attempts

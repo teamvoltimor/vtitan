@@ -1,10 +1,10 @@
 // Package telemetry runs the telemetry-summary aggregation loop: it caches
 // the latest IMU and LIDAR messages other nodes publish, feeds them to
 // internal/telemetry/diag.Aggregator, and publishes the resulting
-// TelemetrySummary on vtitan.ui.v1.telemetry_summary for cmd/pi-zero's OLED
+// TelemetrySummary on vtitan.ui.v1.telemetry_summary for cmd/pizero's OLED
 // to render.
 //
-// Shared by cmd/telemetry-node (bench/dev, standalone) and cmd/pi5 (the
+// Shared by cmd/telemetrynode (bench/dev, standalone) and cmd/pi5 (the
 // combined board binary), extracted for the same reason as
 // internal/node/{imu,lidar,motor}: a second real caller needed the identical
 // loop.

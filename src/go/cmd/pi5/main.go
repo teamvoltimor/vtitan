@@ -7,11 +7,11 @@
 // (internal/node/capture), so the Pi 5 records video + photos from boot
 // mirroring the Python robot's "record from power-on" behavior, plus the IMU
 // and LIDAR publish loops (internal/node/imu, internal/node/lidar) -- the same
-// loops cmd/imu-node and cmd/lidar-node run, the telemetry-summary aggregation
-// that feeds cmd/pi-zero's OLED (internal/node/telemetry), and -- only when a
+// loops cmd/imunode and cmd/lidarnode run, the telemetry-summary aggregation
+// that feeds cmd/pizero's OLED (internal/node/telemetry), and -- only when a
 // --robot-id is given -- the backend command channel
 // (internal/node/statemachine), and the nav stack itself (internal/node/nav),
-// the same loop cmd/track-navigator runs.
+// the same loop cmd/tracknavigator runs.
 //
 // Vision is the one subsystem that does not become a target here: ADR 0068
 // keeps it in Python behind a sidecar, so this board's side of it is the
@@ -24,7 +24,7 @@
 // (internal/node/picolink, adr:0098-pico-actuation-board-and-portable-cores):
 // it answers ackermann_cmd and publishes motor_status, joint_states and
 // button_event on the Pico's behalf, exactly as the Zero's loops do for
-// themselves. The same profile makes cmd/pi-zero refuse to drive, so the
+// themselves. The same profile makes cmd/pizero refuse to drive, so the
 // subjects never have two publishers. Otherwise actuation stays with the Zero.
 package main
 
@@ -76,7 +76,7 @@ type cliConfig struct {
 	picoCommandTimeout time.Duration
 }
 
-// Capture defaults, matching cmd/capture-node's flags so a pi5 run behaves
+// Capture defaults, matching cmd/capturenode's flags so a pi5 run behaves
 // the same when neither is overridden.
 const (
 	defaultFPS           = 15.0
@@ -217,7 +217,7 @@ func runMain() int {
 	// The IMU wiring is a hardware fact, so it comes from the active profile
 	// rather than from a pi5 flag: --config-root plus VTITAN_HARDWARE_PROFILE
 	// select which of the four bno08x_* profiles is live, exactly as
-	// cmd/imu-node resolves it. With no config root, the driver defaults apply
+	// cmd/imunode resolves it. With no config root, the driver defaults apply
 	// so a dev machine still starts (the target then fails to open the port and
 	// is restarted with backoff, which is the intended behavior, not an error).
 	lidarCfg := nodelidar.Config{

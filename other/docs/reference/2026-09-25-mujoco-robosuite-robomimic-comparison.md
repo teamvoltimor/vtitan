@@ -469,7 +469,7 @@ needs), **skip**.
    - `sim-runner` has no `--seed` for native runs, and the transport and
      sensor-error knobs have no TOML.
    - A sweep result can't be reproduced from a config file alone.
-   - The header comment of `cmd/sim-runner/main.go` still calls the tool a
+   - The header comment of `cmd/simrunner/main.go` still calls the tool a
      "Python oracle orchestrator", although it now also runs the native
      Go sim (the default is still `--runner python`).
 5. **Python sweeps edit the shipped config in place.** A crash between

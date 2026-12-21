@@ -1,8 +1,8 @@
 //go:build linux
 
-// Command motor-node is a bench/dev single-subsystem binary for the BTS7960
+// Command motornode is a bench/dev single-subsystem binary for the BTS7960
 // motor control loop, sharing internal/node/motor's control loop with
-// cmd/pi-zero — used for isolated hardware bench testing and local
+// cmd/pizero — used for isolated hardware bench testing and local
 // debugging.
 //
 // It subscribes to AckermannCmd on the `vtitan.actuation.v1.ackermann_cmd`
@@ -38,7 +38,7 @@ import (
 	"github.com/teamvoltimor/vtitan/src/go/pkg/transport/nats"
 )
 
-// cliConfig holds every flag motor-node accepts.
+// cliConfig holds every flag motornode accepts.
 type cliConfig struct {
 	cmdkit.Common
 
@@ -54,7 +54,7 @@ type encoderFeedback struct {
 	logger *slog.Logger
 }
 
-// exit codes: 0 means motor-node ran and shut down cleanly (including via
+// exit codes: 0 means motornode ran and shut down cleanly (including via
 // SIGINT/SIGTERM). 1 means it could not start or hit an unrecoverable
 // runtime error.
 const (
@@ -64,9 +64,9 @@ const (
 
 func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "motor-node",
+		Use:   "motornode",
 		Short: "Drive the BTS7960 motor from AckermannCmd messages over NATS",
-		Long: "motor-node subscribes to AckermannCmd on the vtitan.actuation.v1.ackermann_cmd\n" +
+		Long: "motornode subscribes to AckermannCmd on the vtitan.actuation.v1.ackermann_cmd\n" +
 			"NATS subject, drives the BTS7960 motor accordingly, and publishes MotorStatus on\n" +
 			"vtitan.actuation.v1.motor_status. It enforces its own command-deadline watchdog,\n" +
 			"safety-stopping the drive if no AckermannCmd arrives within --command-timeout.",
@@ -79,7 +79,7 @@ func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 
 	flags := cmd.Flags()
 	cfg.RegisterNATSURL(flags)
-	cfg.RegisterNodeName(flags, "motor-node")
+	cfg.RegisterNodeName(flags, "motornode")
 	flags.DurationVar(&cfg.commandTimeout, "command-timeout", nodemotor.DefaultCommandTimeout,
 		"safety-stop the drive if no AckermannCmd arrives within this duration")
 	flags.BoolVar(
@@ -111,7 +111,7 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig) error {
 	// here.
 	defer func() { //nolint:contextcheck // Close has no ctx param, see comment above
 		if closeErr := drv.Close(); closeErr != nil {
-			logger.Error("motor-node: closing motor driver", "error", closeErr)
+			logger.Error("motornode: closing motor driver", "error", closeErr)
 		}
 	}()
 
@@ -130,14 +130,14 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig) error {
 	}
 	defer func() {
 		if closeErr := sub.Close(); closeErr != nil {
-			logger.Error("motor-node: closing NATS subscription", "error", closeErr)
+			logger.Error("motornode: closing NATS subscription", "error", closeErr)
 		}
 	}()
 
 	pub := nats.NewPublisher[*actuationv1.MotorStatus](conn, actuationv1.MotorStatusSubject)
 
 	logger.Info(
-		"motor-node: connected",
+		"motornode: connected",
 		"nats_url",
 		cfg.NATSURL,
 		"command_timeout",
@@ -152,12 +152,12 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig) error {
 
 	// Drive only, on purpose: this is the bench binary for isolating the
 	// H-bridge, and must not need the servo overlay or a servo profile.
-	// Steering on the robot is cmd/pi-zero's.
+	// Steering on the robot is cmd/pizero's.
 	loop := nodemotor.NewLoop(
 		logger, drv, pub, nodemotor.SpeedScaleFor(logger, cfg.ConfigRoot), nodemotor.Steering{},
 	)
 	if err = loop.Run(ctx, sub, cfg.commandTimeout); err != nil {
-		return fmt.Errorf("motor-node: %w", err)
+		return fmt.Errorf("motornode: %w", err)
 	}
 	return nil
 }
@@ -170,14 +170,14 @@ func noTeardown() {}
 func (f *encoderFeedback) Teardown() {
 	<-f.done
 	if closeErr := f.enc.Close(); closeErr != nil {
-		f.logger.Error("motor-node: closing wheel encoder", "error", closeErr)
+		f.logger.Error("motornode: closing wheel encoder", "error", closeErr)
 	}
 }
 
 // startEncoderFeedback connects the wheel encoder and starts publishing
 // JointStates, returning the teardown to defer.
 //
-// A missing or unloadable encoder config is NOT fatal: motor-node is a
+// A missing or unloadable encoder config is NOT fatal: motornode is a
 // bench binary routinely run with no --config-root and no motor profile
 // active, and refusing to drive the motor because odometry is unavailable
 // would break the bench workflow this binary exists for. It logs why and
@@ -192,17 +192,17 @@ func startEncoderFeedback(
 ) (func(), error) {
 	encCfg, err := hwconfig.Encoder(configRoot)
 	if err != nil {
-		logger.Warn("motor-node: no wheel encoder configured, not publishing joint_states",
+		logger.Warn("motornode: no wheel encoder configured, not publishing joint_states",
 			"error", err)
 		return noTeardown, nil
 	}
 
 	enc, err := encoder.New(encCfg)
 	if err != nil {
-		return nil, fmt.Errorf("motor-node: %w", err)
+		return nil, fmt.Errorf("motornode: %w", err)
 	}
 	if err = enc.Connect(ctx); err != nil {
-		return nil, fmt.Errorf("motor-node: %w", err)
+		return nil, fmt.Errorf("motornode: %w", err)
 	}
 
 	jointPub := nats.NewPublisher[*actuationv1.JointStates](conn, actuationv1.JointStatesSubject)
@@ -212,10 +212,10 @@ func startEncoderFeedback(
 	go func() {
 		defer close(fb.done)
 		if runErr := feedback.Run(ctx); runErr != nil {
-			logger.Error("motor-node: encoder feedback loop", "error", runErr)
+			logger.Error("motornode: encoder feedback loop", "error", runErr)
 		}
 	}()
-	logger.Info("motor-node: publishing wheel odometry",
+	logger.Info("motornode: publishing wheel odometry",
 		"subject", actuationv1.JointStatesSubject,
 		"pin_a", encCfg.PinA, "pin_b", encCfg.PinB,
 		"counts_per_rev", encCfg.CountsPerRev)
@@ -242,7 +242,7 @@ func mainWithExitCode() int {
 	cmd.SetArgs(os.Args[1:])
 
 	if err := cmd.ExecuteContext(ctx); err != nil {
-		logger.Error("motor-node run failed", "error", err)
+		logger.Error("motornode run failed", "error", err)
 		return exitError
 	}
 	return exitOK

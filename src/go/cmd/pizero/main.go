@@ -1,12 +1,12 @@
 //go:build linux
 
-// Command pi-zero is the production combined board binary for the Pi Zero:
+// Command pizero is the production combined board binary for the Pi Zero:
 // motor + steering servo + button + OLED, run as supervised goroutines in a
 // single process.
 // See adr:0068-go-parallel-track-single-cutover ("Process
 // model").
 //
-// The motor control loop is internal/node/motor, shared with cmd/motor-node
+// The motor control loop is internal/node/motor, shared with cmd/motornode
 // rather than duplicated -- see that package's doc.go.
 package main
 
@@ -40,7 +40,7 @@ import (
 	"github.com/teamvoltimor/vtitan/src/go/pkg/transport/nats"
 )
 
-// cliConfig holds every flag pi-zero accepts.
+// cliConfig holds every flag pizero accepts.
 type cliConfig struct {
 	cmdkit.Common
 
@@ -63,7 +63,7 @@ const (
 	defaultButtonPullUp = true
 )
 
-// exit codes: 0 means pi-zero ran and shut down cleanly (including via
+// exit codes: 0 means pizero ran and shut down cleanly (including via
 // SIGINT/SIGTERM). 1 means it could not start or hit an unrecoverable
 // runtime error.
 const (
@@ -90,9 +90,9 @@ const oledPercentScale = 100
 
 func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "pi-zero",
+		Use:   "pizero",
 		Short: "Run the Pi Zero's motor, button, and OLED drivers as supervised NATS-wired goroutines",
-		Long: "pi-zero drives the BTS7960 motor from AckermannCmd, publishes button\n" +
+		Long: "pizero drives the BTS7960 motor from AckermannCmd, publishes button\n" +
 			"presses, and renders TelemetrySummary to the OLED -- all three run as\n" +
 			"supervised goroutines (pkg/supervise) inside one process, sharing a\n" +
 			"single NATS connection.",
@@ -105,7 +105,7 @@ func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 
 	flags := cmd.Flags()
 	cfg.RegisterNATSURL(flags)
-	cfg.RegisterNodeName(flags, "pi-zero")
+	cfg.RegisterNodeName(flags, "pizero")
 
 	flags.DurationVar(
 		&cfg.motorCommandTimeout,
@@ -156,7 +156,7 @@ func buttonLoop(
 			return err //nolint:wrapcheck // Read already wraps with "button: ..." context
 		}
 		if pubErr := pub.Publish(nodebutton.EventMessageFor(event)); pubErr != nil {
-			logger.Error("pi-zero: publishing ButtonEvent", "error", pubErr)
+			logger.Error("pizero: publishing ButtonEvent", "error", pubErr)
 		}
 	}
 }
@@ -224,11 +224,11 @@ func oledLoop(
 
 		fb, renderErr := renderSummary(cfg, summary)
 		if renderErr != nil {
-			logger.Error("pi-zero: rendering TelemetrySummary", "error", renderErr)
+			logger.Error("pizero: rendering TelemetrySummary", "error", renderErr)
 			continue
 		}
 		if writeErr := drv.WriteFramebuffer(ctx, fb); writeErr != nil {
-			logger.Error("pi-zero: writing OLED framebuffer", "error", writeErr)
+			logger.Error("pizero: writing OLED framebuffer", "error", writeErr)
 		}
 	}
 }
@@ -345,15 +345,15 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig) error {
 	encCfg, encCfgErr := hwconfig.Encoder(cfg.ConfigRoot)
 	switch {
 	case encCfgErr != nil:
-		logger.Warn("pi-zero: no wheel encoder configured, not publishing joint_states",
+		logger.Warn("pizero: no wheel encoder configured, not publishing joint_states",
 			"error", encCfgErr)
 	default:
 		enc, encErr := encoder.New(encCfg)
 		if encErr != nil {
-			return fmt.Errorf("pi-zero: %w", encErr)
+			return fmt.Errorf("pizero: %w", encErr)
 		}
 		if encErr = enc.Connect(ctx); encErr != nil {
-			return fmt.Errorf("pi-zero: %w", encErr)
+			return fmt.Errorf("pizero: %w", encErr)
 		}
 		defer closeLogged(logger, "wheel encoder", enc.Close)
 
@@ -367,13 +367,13 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig) error {
 			Name: "wheel-odometry",
 			Fn:   feedback.Run,
 		})
-		logger.Info("pi-zero: publishing wheel odometry",
+		logger.Info("pizero: publishing wheel odometry",
 			"subject", actuationv1.JointStatesSubject,
 			"pin_a", encCfg.PinA, "pin_b", encCfg.PinB,
 			"counts_per_rev", encCfg.CountsPerRev)
 	}
 
-	logger.Info("pi-zero: connected", "nats_url", cfg.NATSURL)
+	logger.Info("pizero: connected", "nats_url", cfg.NATSURL)
 	targets := append([]supervise.Target{
 		{Name: "motor", Fn: func(ctx context.Context) error {
 			return mLoop.Run(ctx, ackermannSub, cfg.motorCommandTimeout)
@@ -386,7 +386,7 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig) error {
 		}},
 	}, feedbackTargets...)
 	if err = supervisor.RunAll(ctx, targets...); err != nil {
-		return fmt.Errorf("pi-zero: %w", err)
+		return fmt.Errorf("pizero: %w", err)
 	}
 	return nil
 }
@@ -398,10 +398,10 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig) error {
 func requireZeroBoard(configRoot string) error {
 	board, err := hwconfig.ActuationBoard(configRoot)
 	if err != nil {
-		return fmt.Errorf("pi-zero: %w", err)
+		return fmt.Errorf("pizero: %w", err)
 	}
 	if board.Kind != hardware.HardwareBoardKindZero {
-		return fmt.Errorf("pi-zero: board.toml selects the %q actuation board (the %s profile); "+
+		return fmt.Errorf("pizero: board.toml selects the %q actuation board (the %s profile); "+
 			"cmd/pi5 drives it, so the Zero will not", board.Kind, board.Kind)
 	}
 	return nil
@@ -421,18 +421,18 @@ func connectSteering(
 ) (nodemotor.Steering, *servo.Driver, error) {
 	steerCfg, err := nodemotor.SteeringFor(configRoot)
 	if err != nil {
-		return nodemotor.Steering{}, nil, fmt.Errorf("pi-zero: %w", err)
+		return nodemotor.Steering{}, nil, fmt.Errorf("pizero: %w", err)
 	}
 	servoCfg, err := hwconfig.Servo(configRoot)
 	if err != nil {
-		return nodemotor.Steering{}, nil, fmt.Errorf("pi-zero: %w", err)
+		return nodemotor.Steering{}, nil, fmt.Errorf("pizero: %w", err)
 	}
 	drv, err := servo.New(servoCfg)
 	if err != nil {
-		return nodemotor.Steering{}, nil, fmt.Errorf("pi-zero: %w", err)
+		return nodemotor.Steering{}, nil, fmt.Errorf("pizero: %w", err)
 	}
 	if err = drv.Connect(ctx); err != nil {
-		return nodemotor.Steering{}, nil, fmt.Errorf("pi-zero: %w", err)
+		return nodemotor.Steering{}, nil, fmt.Errorf("pizero: %w", err)
 	}
 	return nodemotor.Steering{Servo: drv, Config: steerCfg}, drv, nil
 }
@@ -442,7 +442,7 @@ func connectSteering(
 // must still attempt its own teardown even if an earlier one failed.
 func closeLogged(logger *slog.Logger, label string, closeFn func() error) {
 	if err := closeFn(); err != nil {
-		logger.Error("pi-zero: closing resource", "label", label, "error", err)
+		logger.Error("pizero: closing resource", "label", label, "error", err)
 	}
 }
 
@@ -465,7 +465,7 @@ func mainWithExitCode() int {
 	cmd.SetArgs(os.Args[1:])
 
 	if err := cmd.ExecuteContext(ctx); err != nil {
-		logger.Error("pi-zero run failed", "error", err)
+		logger.Error("pizero run failed", "error", err)
 		return exitError
 	}
 	return exitOK

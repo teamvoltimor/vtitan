@@ -43,12 +43,12 @@ tasks:
           $wslPath = (wsl.exe wslpath -a "$(pwd)")
           wsl.exe bash -lc "cd '$wslPath' && \
             CGO_ENABLED=1 GOOS=linux GOARCH=arm64 CC={{.CC}} \
-            go build -tags cgo -o {{.OUT}}/capture-node ./cmd/capture-node && \
+            go build -tags cgo -o {{.OUT}}/capturenode ./cmd/capturenode && \
             go build -tags cgo -o {{.OUT}}/pi5 ./cmd/pi5"
         platforms: [windows]
       - cmd: |
           CGO_ENABLED=1 GOOS=linux GOARCH=arm64 CC={{.CC}} \
-          go build -tags cgo -o {{.OUT}}/capture-node ./cmd/capture-node && \
+          go build -tags cgo -o {{.OUT}}/capturenode ./cmd/capturenode && \
           go build -tags cgo -o {{.OUT}}/pi5 ./cmd/pi5
         platforms: [linux]
 

@@ -39,7 +39,7 @@ import (
 )
 
 // Config is everything the nav loop needs, independent of how a binary
-// collected it: cmd/track-navigator from its own flags, cmd/pi5 from the
+// collected it: cmd/tracknavigator from its own flags, cmd/pi5 from the
 // board binary's. The field names mirror cmdkit.Common's so a caller that
 // already has one fills this in without translation.
 type Config struct {

@@ -24,7 +24,7 @@ func registerSensorModelFlag(flags *pflag.FlagSet, cfg *cliConfig) {
 func sensorModelsFor(cfg cliConfig) (sensormodel.Set, error) {
 	models, err := sensormodel.ParseSet(cfg.sensorModels)
 	if err != nil {
-		return 0, fmt.Errorf("sim-runner: --sensor-models: %w", err)
+		return 0, fmt.Errorf("simrunner: --sensor-models: %w", err)
 	}
 	return models, nil
 }

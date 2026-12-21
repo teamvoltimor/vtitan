@@ -1,6 +1,6 @@
 //go:build linux
 
-// Command telemetry-node is a bench/dev single-subsystem binary for the
+// Command telemetrynode is a bench/dev single-subsystem binary for the
 // telemetry-summary aggregation loop, sharing the same internal packages as
 // cmd/pi5 — used for isolated bench testing and local debugging without the
 // whole board binary.
@@ -8,7 +8,7 @@
 // It subscribes to the IMU and LIDAR topics other Go nodes publish
 // (vtitan.sensor.v1.imu, vtitan.sensor.v1.scan), feeds them into the
 // existing internal/telemetry/diag.Aggregator, and publishes the resulting
-// TelemetrySummary on vtitan.ui.v1.telemetry_summary for cmd/pi-zero's OLED
+// TelemetrySummary on vtitan.ui.v1.telemetry_summary for cmd/pizero's OLED
 // to render. There is no vision detection wire schema yet (see
 // diag.Detection's doc comment), so best-detection fields are always
 // omitted here, matching Aggregator's own documented behavior for an input
@@ -29,14 +29,14 @@ import (
 	"github.com/teamvoltimor/vtitan/src/go/pkg/transport/nats"
 )
 
-// cliConfig holds every flag telemetry-node accepts.
+// cliConfig holds every flag telemetrynode accepts.
 type cliConfig struct {
 	cmdkit.Common
 
 	rateHz float64
 }
 
-// exit codes: 0 means telemetry-node ran and shut down cleanly (including
+// exit codes: 0 means telemetrynode ran and shut down cleanly (including
 // via SIGINT/SIGTERM). 1 means it could not start or hit an unrecoverable
 // runtime error.
 const (
@@ -46,11 +46,11 @@ const (
 
 func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "telemetry-node",
+		Use:   "telemetrynode",
 		Short: "Aggregate IMU/LIDAR topics into a TelemetrySummary and publish it over NATS",
-		Long: "telemetry-node subscribes to vtitan.sensor.v1.imu and vtitan.sensor.v1.scan,\n" +
+		Long: "telemetrynode subscribes to vtitan.sensor.v1.imu and vtitan.sensor.v1.scan,\n" +
 			"feeds them into the existing telemetry-summary aggregator, and publishes the\n" +
-			"result on vtitan.ui.v1.telemetry_summary at --rate-hz for cmd/pi-zero's OLED.",
+			"result on vtitan.ui.v1.telemetry_summary at --rate-hz for cmd/pizero's OLED.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -60,7 +60,7 @@ func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 
 	flags := cmd.Flags()
 	cfg.RegisterNATSURL(flags)
-	cfg.RegisterNodeName(flags, "telemetry-node")
+	cfg.RegisterNodeName(flags, "telemetrynode")
 	flags.Float64Var(&cfg.rateHz, "rate-hz", nodetelemetry.DefaultRateHz, "TelemetrySummary publish rate")
 	cfg.RegisterConfigRoot(flags,
 		"repo root to load the hardware profile (VTITAN_HARDWARE_PROFILE) from; "+
@@ -99,7 +99,7 @@ func mainWithExitCode() int {
 	cmd.SetArgs(os.Args[1:])
 
 	if err := cmd.ExecuteContext(ctx); err != nil {
-		logger.Error("telemetry-node run failed", "error", err)
+		logger.Error("telemetrynode run failed", "error", err)
 		return exitError
 	}
 	return exitOK

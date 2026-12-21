@@ -10,7 +10,7 @@ type Steerer interface {
 
 // Steering pairs the servo with the conversion that feeds it
 // (actuation.SteeringConfig). The zero value steers nothing and is only for
-// cmd/motor-node, the drive-only bench binary; every command is still
+// cmd/motornode, the drive-only bench binary; every command is still
 // validated, steering_angle included.
 type Steering struct {
 	Servo  Steerer

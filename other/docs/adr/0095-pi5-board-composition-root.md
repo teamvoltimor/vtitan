@@ -7,7 +7,7 @@
 
 0068 defines the cutover as one swap of `vtitan-robot@go`, and 0066 splits
 compute into a perception board and a real-time control board. Both assume a
-binary per board. `cmd/pi-zero` was that for the Zero. `cmd/pi5` was not: its
+binary per board. `cmd/pizero` was that for the Zero. `cmd/pi5` was not: its
 own doc comment promised IMU, LIDAR, vision, telemetry, state machine,
 track-navigator and capture as supervised goroutines, and it supervised capture
 alone. The rest of the Pi 5 ran as separate systemd units, which is the
@@ -19,7 +19,7 @@ plane, so there was nothing for the cutover to swap to.
 The obstacle was that each subsystem's run loop lived inside its own
 `cmd/*/main.go`. Composing them meant either duplicating those loops into
 `cmd/pi5` or extracting them first. `internal/node/motor` had already
-established which: it was extracted from `cmd/motor-node` when `cmd/pi-zero`
+established which: it was extracted from `cmd/motornode` when `cmd/pizero`
 became a second caller, on the grounds that duplicating a loop containing a
 safety watchdog was not acceptable.
 
@@ -71,7 +71,7 @@ Three wiring choices are deliberate:
 
 ## History
 
-- b7b58e94 2026-09-21: the extraction and the six targets. `cmd/track-navigator`
+- b7b58e94 2026-09-21: the extraction and the six targets. `cmd/tracknavigator`
   went from 680 lines to 144, `telemetry-node` 266 to 106, `lidar-node` 212 to
   108, `imu-node` 196 to 108, `state-machine` 157 to 124.
 - d5e73f3e 2026-09-21: `test/smoke`. Its first version asserted that a drive

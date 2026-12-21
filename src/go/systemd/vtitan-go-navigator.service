@@ -22,7 +22,7 @@ ExecStartPre=/bin/bash __TARGET_HOME__/vtitan/src/python/scripts/provisioning/wa
 # unit. An operator who DOES know it (a bench run, a rules change) overrides
 # via a systemd drop-in (`systemctl edit vtitan-go-navigator.service`) rather
 # than editing this file.
-ExecStart=/opt/vtitan-go/bin/track-navigator --config-root=/opt/vtitan-go
+ExecStart=/opt/vtitan-go/bin/tracknavigator --config-root=/opt/vtitan-go
 Restart=on-failure
 RestartSec=5
 ExecStop=/usr/bin/kill -SIGINT $MAINPID

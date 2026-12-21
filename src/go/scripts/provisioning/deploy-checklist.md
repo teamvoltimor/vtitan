@@ -16,9 +16,9 @@ these are the **manual on-device steps** an operator runs. Do NOT push from CI.
   every real deploy). The systemd units now also pass
   `--config-root=/opt/vtitan-go` on ExecStart -- without it, `ConfigFor()`
   returns `DefaultConfig()` unconditionally regardless of what's staged.
-- Motor-safety: `cmd/motor-node` (shared by `cmd/pi-zero`) calls
+- Motor-safety: `cmd/motornode` (shared by `cmd/pizero`) calls
   `driver.Close()` → `forceGPIOLow` (driver.go:203) on SIGINT/SIGTERM via
-  `signal.NotifyContext` (main.go:142). Defense-in-depth: `vtitan-go-pi-zero.service`
+  `signal.NotifyContext` (main.go:142). Defense-in-depth: `vtitan-go-pizero.service`
   `ExecStopPost` re-drives BTS7960 L_EN/R_EN/reverse pins low (pi-zero unit:40).
   Both layers present.
 
@@ -41,7 +41,7 @@ these are the **manual on-device steps** an operator runs. Do NOT push from CI.
    ```
 2. Install units:
    ```sh
-   sudo cp systemd/vtitan-go-pi5.service systemd/vtitan-go-pi-zero.service \
+   sudo cp systemd/vtitan-go-pi5.service systemd/vtitan-go-pizero.service \
      systemd/vtitan-go-lidar.service systemd/vtitan-go-imu.service systemd/vtitan-go-navigator.service \
      systemd/vtitan-robot@.service /etc/systemd/system/
    sudo systemctl daemon-reload
@@ -58,7 +58,7 @@ these are the **manual on-device steps** an operator runs. Do NOT push from CI.
    an operator genuinely knows the round's draw in advance.
 3. Verify motor-safety stop hook is in the unit:
    ```sh
-   systemctl cat vtitan-go-pi-zero.service | grep -A1 ExecStopPost
+   systemctl cat vtitan-go-pizero.service | grep -A1 ExecStopPost
    # expect: pinctrl set <L_EN>,<R_EN>,<REVERSE> op dl
    ```
 4. Pre-flip parity diff (rule out drift):
@@ -75,7 +75,7 @@ these are the **manual on-device steps** an operator runs. Do NOT push from CI.
    ```
 7. Confirm health:
    ```sh
-   sudo systemctl status vtitan-go-pi5.service vtitan-go-pi-zero.service \
+   sudo systemctl status vtitan-go-pi5.service vtitan-go-pizero.service \
      vtitan-go-lidar.service vtitan-go-imu.service vtitan-go-navigator.service
    ls -l /opt/vtitan-go/bin
    ```

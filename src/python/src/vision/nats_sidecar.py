@@ -12,7 +12,7 @@ Geometry (bbox -> world-frame sign position) is NOT done here: that stays
 on the Go side (internal/nav/signrouter's DetectionToObservation, already a
 1:1 port of sign_discovery.py's pinhole math), using Go's own already-local
 pose estimate. This script's only job is "detect and publish raw boxes",
-mirroring cmd/lidar-node's "read hardware, publish raw" shape.
+mirroring cmd/lidarnode's "read hardware, publish raw" shape.
 
 Usage:
     pixi run -e vision python -m src.vision.nats_sidecar --backend hailo

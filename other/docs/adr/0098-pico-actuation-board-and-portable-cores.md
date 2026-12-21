@@ -117,7 +117,7 @@ packets for the host.
 - The board is a hardware-profile axis, as decided above: the `pico2` profile
   overlays `src/config/hardware/board.toml`'s `kind`, and the base file also
   holds the Pico's `serial_port`. With it, `cmd/pi5` runs picolink and
-  `cmd/pi-zero` refuses to start, so no subject has two publishers.
+  `cmd/pizero` refuses to start, so no subject has two publishers.
 - The start button is on the link (the board sends raw edges, the host runs
   the Zero's evaluator and publishes `button_event`). The OLED is not, and
   neither is `button_hold`.

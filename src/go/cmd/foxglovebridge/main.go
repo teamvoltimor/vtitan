@@ -1,4 +1,4 @@
-// Command foxglove-bridge is the rviz2 replacement's live-visualization
+// Command foxglovebridge is the rviz2 replacement's live-visualization
 // half: a Foxglove WebSocket protocol server (pkg/foxglove) that
 // republishes every known NATS/protobuf subject so Foxglove Studio can
 // connect and render them, matching
@@ -51,7 +51,7 @@ type natsConn = natsio.Conn
 // install needs no configuration beyond picking that connection type.
 const defaultHTTPAddr = ":8765"
 
-// exit codes: 0 means foxglove-bridge ran and shut down cleanly (including
+// exit codes: 0 means foxglovebridge ran and shut down cleanly (including
 // via SIGINT/SIGTERM). 1 means it could not start or hit an unrecoverable
 // runtime error.
 const (
@@ -65,9 +65,9 @@ const shutdownTimeout = 5 * time.Second
 
 func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "foxglove-bridge",
+		Use:   "foxglovebridge",
 		Short: "Bridge every known NATS/protobuf subject to a live Foxglove WebSocket server",
-		Long: "foxglove-bridge subscribes to every subject declared in internal/schema/pb and\n" +
+		Long: "foxglovebridge subscribes to every subject declared in internal/schema/pb and\n" +
 			"republishes each one over the Foxglove WebSocket protocol, so Foxglove Studio can\n" +
 			"connect (Open connection -> Foxglove WebSocket -> ws://<host>:8765) and render them\n" +
 			"live -- the rviz2 replacement.",
@@ -80,7 +80,7 @@ func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 
 	flags := cmd.Flags()
 	cfg.RegisterNATSURL(flags)
-	cfg.RegisterNodeName(flags, "foxglove-bridge")
+	cfg.RegisterNodeName(flags, "foxglovebridge")
 	flags.StringVar(&cfg.httpAddr, "http-addr", defaultHTTPAddr, "address to serve the Foxglove WebSocket protocol on")
 
 	return cmd
@@ -103,13 +103,13 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig) error {
 	}
 
 	group.Go(func() error {
-		logger.Info("foxglove-bridge: serving", "addr", cfg.httpAddr, "nats_url", cfg.NATSURL)
+		logger.Info("foxglovebridge: serving", "addr", cfg.httpAddr, "nats_url", cfg.NATSURL)
 		if serveErr := svckit.Serve(gctx, httpServer, svckit.Config{
-			Name:            "foxglove-bridge",
+			Name:            "foxglovebridge",
 			Logger:          logger,
 			ShutdownTimeout: shutdownTimeout,
 		}); serveErr != nil {
-			return fmt.Errorf("foxglove-bridge: http server: %w", serveErr)
+			return fmt.Errorf("foxglovebridge: http server: %w", serveErr)
 		}
 		return nil
 	})
@@ -215,7 +215,7 @@ func bridgeSubject[M any, P interface {
 	}
 	channelID, err := server.EnsureChannel(subject, newT())
 	if err != nil {
-		return fmt.Errorf("foxglove-bridge: registering channel for %s: %w", subject, err)
+		return fmt.Errorf("foxglovebridge: registering channel for %s: %w", subject, err)
 	}
 
 	sub, err := nats.NewSubscriber[M, P](conn, subject)
@@ -226,7 +226,7 @@ func bridgeSubject[M any, P interface {
 	group.Go(func() error {
 		defer func() {
 			if closeErr := sub.Close(); closeErr != nil {
-				logger.Error("foxglove-bridge: closing subscription", "subject", subject, "error", closeErr)
+				logger.Error("foxglovebridge: closing subscription", "subject", subject, "error", closeErr)
 			}
 		}()
 		for {
@@ -239,7 +239,7 @@ func bridgeSubject[M any, P interface {
 			}
 			data, marshalErr := proto.Marshal(msg)
 			if marshalErr != nil {
-				logger.Error("foxglove-bridge: re-marshaling message", "subject", subject, "error", marshalErr)
+				logger.Error("foxglovebridge: re-marshaling message", "subject", subject, "error", marshalErr)
 				continue
 			}
 			server.Publish(channelID, time.Now(), data)
@@ -267,7 +267,7 @@ func mainWithExitCode() int {
 	cmd.SetArgs(os.Args[1:])
 
 	if err := cmd.ExecuteContext(ctx); err != nil {
-		logger.Error("foxglove-bridge run failed", "error", err)
+		logger.Error("foxglovebridge run failed", "error", err)
 		return exitError
 	}
 	return exitOK

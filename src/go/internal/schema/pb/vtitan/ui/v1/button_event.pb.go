@@ -85,7 +85,7 @@ func (ButtonEvent_Kind) EnumDescriptor() ([]byte, []int) {
 // ButtonEvent is one debounced button transition, matching
 // pkg/driver/button.Event (the Go analog of
 // platform/robot/src/hardware/button/event.py's ButtonEvent). Published on
-// the `vtitan.ui.v1.button_event` NATS subject by cmd/pi-zero's physical
+// the `vtitan.ui.v1.button_event` NATS subject by cmd/pizero's physical
 // button driver, and by anything (e.g. a future backend-command dispatcher)
 // synthesizing a button press remotely -- both producers publish to the
 // same subject so a consumer (the state machine) treats a physical and a

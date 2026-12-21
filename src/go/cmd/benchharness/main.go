@@ -1,7 +1,7 @@
-// Command bench-harness runs a fixed Obstacles-style sim scenario loop in
+// Command benchharness runs a fixed Obstacles-style sim scenario loop in
 // process and reports per-step timing. With --cpuprofile / --memprofile it
 // captures runtime/pprof profiles around the loop. It does not edit or reuse
-// cmd/sim-runner; it is a standalone profiling harness (see
+// cmd/simrunner; it is a standalone profiling harness (see
 // adr:0068-go-parallel-track-single-cutover).
 package main
 
@@ -51,7 +51,7 @@ const (
 func main() {
 	cfg := &harnessConfig{}
 	root := &cobra.Command{
-		Use:   "bench-harness",
+		Use:   "benchharness",
 		Short: "Run a fixed in-process sim scenario loop and report step timing / profiles",
 		RunE: func(_ *cobra.Command, _ []string) error {
 			return run(cfg)

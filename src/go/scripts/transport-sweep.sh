@@ -27,7 +27,7 @@ repo_root=$(git rev-parse --show-toplevel)
 profiles=${SWEEP_PROFILES:-270deg-hiwonder-35kg,rev-hd-hex-motor-6000rpm}
 bin=$(mktemp -d)/sim-runner
 trap 'rm -rf "$(dirname "$bin")"' EXIT
-go build -o "$bin" ./cmd/sim-runner
+go build -o "$bin" ./cmd/simrunner
 
 dirty=clean
 git diff --quiet HEAD || dirty=dirty
