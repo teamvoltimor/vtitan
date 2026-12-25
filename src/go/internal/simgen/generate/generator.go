@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
-	"math/rand"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 
@@ -40,13 +40,15 @@ func NewScenarioGenerator(
 		return nil, fmt.Errorf("create output dir: %w", err)
 	}
 
-	var src rand.Source
+	var s1, s2 uint64
 	if seed != nil {
-		src = rand.NewSource(*seed)
+		s1 = uint64(*seed)
+		s2 = ^s1
 	} else {
-		src = rand.NewSource(rand.Int63())
+		s1 = rand.Uint64()
+		s2 = rand.Uint64()
 	}
-	rng := rand.New(src)
+	rng := rand.New(rand.NewPCG(s1, s2))
 	r := NewRandomizer(track, robot, rng)
 
 	if strategy == nil {

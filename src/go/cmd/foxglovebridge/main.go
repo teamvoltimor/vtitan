@@ -61,7 +61,12 @@ const (
 
 // shutdownTimeout bounds how long the HTTP server gets to drain in-flight
 // Foxglove connections after the context is canceled.
-const shutdownTimeout = 5 * time.Second
+const (
+	shutdownTimeout       = 5 * time.Second
+	httpReadHeaderTimeout = 10 * time.Second
+	httpReadTimeout       = 30 * time.Second
+	httpIdleTimeout       = 120 * time.Second
+)
 
 func newRootCmd(cfg *cliConfig, logger *slog.Logger) *cobra.Command {
 	cmd := &cobra.Command{
@@ -95,7 +100,14 @@ func run(ctx context.Context, logger *slog.Logger, cfg cliConfig) error {
 
 	server := foxglove.NewServer(logger)
 
-	httpServer := &http.Server{Addr: cfg.httpAddr, Handler: server.Handler()}
+	httpServer := &http.Server{
+		Addr:              cfg.httpAddr,
+		Handler:           server.Handler(),
+		ReadHeaderTimeout: httpReadHeaderTimeout,
+		ReadTimeout:       httpReadTimeout,
+		// WriteTimeout is left zero because Foxglove streams over WebSocket.
+		IdleTimeout: httpIdleTimeout,
+	}
 	group, gctx := errgroup.WithContext(ctx)
 
 	if bridgeErr := bridgeAllSubjects(gctx, group, conn, logger, server); bridgeErr != nil {

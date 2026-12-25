@@ -2,7 +2,7 @@ package generate
 
 import (
 	"math"
-	"math/rand"
+	"math/rand/v2"
 
 	"github.com/teamvoltimor/vtitan/src/go/internal/simgen/simconfig"
 )
@@ -35,7 +35,7 @@ func NewRandomizer(track *simconfig.Track, robot *simconfig.Robot, rng *rand.Ran
 // intensity and direction within its spec ranges.
 func (r *Randomizer) RandomizeLighting() simconfig.LightingConfig {
 	all := simconfig.AllLightingScenarios
-	scenario := all[r.rng.Intn(len(all))]
+	scenario := all[r.rng.IntN(len(all))]
 	spec := simconfig.LightingSpecs[scenario]
 	return simconfig.LightingConfig{
 		Intensity:        r.uniform(spec.IntensityMin, spec.IntensityMax),
@@ -60,7 +60,7 @@ func (r *Randomizer) RandomizeCorridorWidths() map[simconfig.Section]simconfig.C
 		simconfig.WidthTypeWide:   r.Track.CorridorWide,
 	}
 	for _, s := range simconfig.AllSections {
-		t := types[r.rng.Intn(2)]
+		t := types[r.rng.IntN(2)]
 		result[s] = simconfig.CorridorWidth{Type: t, Width: widths[t]}
 	}
 	return result
@@ -83,11 +83,11 @@ func (r *Randomizer) RandomizeStartingConditions(
 	widths map[simconfig.Section]simconfig.CorridorWidth,
 ) simconfig.StartingConditions {
 	allSections := simconfig.AllSections[:]
-	section := allSections[r.rng.Intn(len(allSections))]
-	direction := simconfig.AllDirections[r.rng.Intn(len(simconfig.AllDirections))]
+	section := allSections[r.rng.IntN(len(allSections))]
+	direction := simconfig.AllDirections[r.rng.IntN(len(simconfig.AllDirections))]
 
 	cells := StartCells(r.Track, section, widths[section].Width)
-	cell := r.rng.Intn(len(cells))
+	cell := r.rng.IntN(len(cells))
 	yaw := computeStartingYaw(section, direction)
 
 	return simconfig.StartingConditions{
@@ -108,7 +108,7 @@ func (r *Randomizer) GenerateParkingLotPositions(startSection simconfig.Section)
 		r.Track.SignGridDepthMiddle,
 		r.Track.SignGridDepthFar,
 	}
-	depth := depthChoices[r.rng.Intn(len(depthChoices))]
+	depth := depthChoices[r.rng.IntN(len(depthChoices))]
 	// Along-travel gap between the two blocks — the actual usable bay length
 	// the robot must pull into. Must scale with RobotLength (the dimension
 	// that has to fit inside the bay), not RobotWidth: at RobotWidth (0.2m)
@@ -192,7 +192,7 @@ func (r *Randomizer) GenerateSignPositions(
 		if excludeSection != nil && section == *excludeSection {
 			continue
 		}
-		scenarioID := r.rng.Intn(simconfig.ScenarioIDMax-simconfig.ScenarioIDMin+1) + simconfig.ScenarioIDMin
+		scenarioID := r.rng.IntN(simconfig.ScenarioIDMax-simconfig.ScenarioIDMin+1) + simconfig.ScenarioIDMin
 		pillars, err := ApplyScenarioToSection(r.Track, scenarioID, section)
 		if err != nil {
 			continue

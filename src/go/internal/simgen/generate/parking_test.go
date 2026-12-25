@@ -2,7 +2,7 @@ package generate_test
 
 import (
 	"math"
-	"math/rand"
+	"math/rand/v2"
 	"testing"
 
 	"github.com/teamvoltimor/vtitan/src/go/internal/simgen/generate"
@@ -21,7 +21,7 @@ func TestGenerateParkingLotPositions_SpacingClearsRobotLength(t *testing.T) {
 	t.Parallel()
 	track := simconfigtest.Load(t)
 	robot := simconfigtest.LoadRobot(t)
-	r := generate.NewRandomizer(track, robot, rand.New(rand.NewSource(1)))
+	r := generate.NewRandomizer(track, robot, rand.New(rand.NewPCG(1, 0)))
 
 	for _, section := range simconfig.AllSections {
 		for trial := range 20 {

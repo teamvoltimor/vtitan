@@ -34,6 +34,9 @@ const (
 	// readHeaderTimeout bounds the time to read the full request headers
 	// as a defence against slow‑loris attacks.
 	readHeaderTimeout = 5 * time.Second
+	readTimeout       = 30 * time.Second
+	writeTimeout      = 60 * time.Second
+	idleTimeout       = 120 * time.Second
 	// shutdownGracePeriod bounds how long we wait for in‑flight requests
 	// (e.g. a SaveAnnotations or ImportGallery mid‑write) to finish once a
 	// shutdown signal arrives, before forcing the listener closed.
@@ -80,6 +83,9 @@ func run() error {
 		Addr:              addr,
 		Handler:           router,
 		ReadHeaderTimeout: readHeaderTimeout,
+		ReadTimeout:       readTimeout,
+		WriteTimeout:      writeTimeout,
+		IdleTimeout:       idleTimeout,
 	}
 
 	serveErr := make(chan error, 1)

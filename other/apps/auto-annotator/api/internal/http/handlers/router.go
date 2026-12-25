@@ -12,6 +12,7 @@ import (
 // respective handler structs.
 func (a *App) Router() *gin.Engine {
 	r := gin.New()
+	_ = r.SetTrustedProxies(nil)
 	r.Use(
 		middleware.RequestID(),
 		middleware.Logger(),

@@ -58,6 +58,7 @@ func NewRouter(svcs Services, cfg *config.Config) *gin.Engine {
 	}
 
 	r := gin.New()
+	_ = r.SetTrustedProxies(nil)
 	// Order matters: RequestID must run first so the correlation ID it sets is
 	// already in context by the time Recovery's deferred recover() (or any
 	// later middleware/handler) needs it.
@@ -65,7 +66,7 @@ func NewRouter(svcs Services, cfg *config.Config) *gin.Engine {
 	r.Use(recoverMiddleware())
 	r.Use(corsMiddleware())
 
-	ws := newWSManager(svcs.Telemetry)
+	ws := newWSManager(svcs.Telemetry, cfg.WSOriginPatterns)
 
 	r.GET(RouteOpenAPISpec, func(c *gin.Context) {
 		c.File(cfg.OpenAPISpecPath)

@@ -43,6 +43,8 @@ const (
 	defaultRobotName      = "vtitan"
 	shutdownTimeout       = 10 * time.Second
 	httpReadHeaderTimeout = 10 * time.Second
+	httpReadTimeout       = 30 * time.Second
+	httpIdleTimeout       = 120 * time.Second
 )
 
 func main() {
@@ -116,6 +118,9 @@ func run(simMode bool) error {
 		Addr:              cfg.HTTPAddr,
 		Handler:           router,
 		ReadHeaderTimeout: httpReadHeaderTimeout,
+		ReadTimeout:       httpReadTimeout,
+		// WriteTimeout is left zero because /ws upgrades to a long-lived stream.
+		IdleTimeout: httpIdleTimeout,
 	}
 
 	if simMode {

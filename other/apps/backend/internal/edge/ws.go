@@ -15,19 +15,21 @@ import (
 const wsWriteTimeout = 5 * time.Second
 
 type wsManager struct {
-	telSvc telemetry.TelemetryService
+	telSvc         telemetry.TelemetryService
+	originPatterns []string
 }
 
-func newWSManager(telSvc telemetry.TelemetryService) *wsManager {
-	return &wsManager{telSvc: telSvc}
+func newWSManager(telSvc telemetry.TelemetryService, originPatterns []string) *wsManager {
+	return &wsManager{telSvc: telSvc, originPatterns: originPatterns}
 }
 
 // handle upgrades an HTTP connection to WebSocket and streams snapshots until
 // the client disconnects or the context is canceled.
 func (m *wsManager) handle(c *gin.Context) {
 	conn, err := websocket.Accept(c.Writer, c.Request, &websocket.AcceptOptions{
-		// CORS is enforced by the corsMiddleware on the gin engine.
-		InsecureSkipVerify: true,
+		// Same-origin by default (defends against CSWSH); additional browser
+		// origins must be allow-listed explicitly via TELEMETRY_WS_ORIGIN_PATTERNS.
+		OriginPatterns: m.originPatterns,
 	})
 	if err != nil {
 		slog.Warn("ws accept failed", "error", err)

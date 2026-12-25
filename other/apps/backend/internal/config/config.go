@@ -1,6 +1,7 @@
 package config
 
 import (
+	"strings"
 	"time"
 
 	"github.com/spf13/viper"
@@ -25,15 +26,16 @@ const (
 // Config holds all runtime configuration. String fields come first to minimize
 // the GC-scanned pointer span.
 type Config struct {
-	HTTPAddr        string
-	GRPCAddr        string
-	SessionsDir     string
-	DBPath          string
-	OpenAPISpecPath string
-	SimInterval     time.Duration
-	HistorySize     int
-	MaxSessions     int
-	Dev             bool
+	HTTPAddr         string
+	GRPCAddr         string
+	SessionsDir      string
+	DBPath           string
+	OpenAPISpecPath  string
+	WSOriginPatterns []string
+	SimInterval      time.Duration
+	HistorySize      int
+	MaxSessions      int
+	Dev              bool
 }
 
 // Load reads configuration from TELEMETRY_* environment variables and returns
@@ -52,16 +54,25 @@ func Load() *Config {
 	v.SetDefault("sessions_dir", defaultSessionsDir)
 	v.SetDefault("db_path", defaultDBPath)
 	v.SetDefault("openapi_spec_path", defaultOpenAPISpecPath)
+	v.SetDefault("ws_origin_patterns", "")
+
+	var wsOriginPatterns []string
+	for raw := range strings.SplitSeq(v.GetString("ws_origin_patterns"), ",") {
+		if p := strings.TrimSpace(raw); p != "" {
+			wsOriginPatterns = append(wsOriginPatterns, p)
+		}
+	}
 
 	return &Config{
-		HTTPAddr:        v.GetString("http_addr"),
-		GRPCAddr:        v.GetString("grpc_addr"),
-		HistorySize:     v.GetInt("history_size"),
-		Dev:             v.GetBool("dev"),
-		SimInterval:     time.Duration(v.GetInt("sim_interval_ms")) * time.Millisecond,
-		MaxSessions:     v.GetInt("max_sessions"),
-		SessionsDir:     v.GetString("sessions_dir"),
-		DBPath:          v.GetString("db_path"),
-		OpenAPISpecPath: v.GetString("openapi_spec_path"),
+		HTTPAddr:         v.GetString("http_addr"),
+		GRPCAddr:         v.GetString("grpc_addr"),
+		HistorySize:      v.GetInt("history_size"),
+		Dev:              v.GetBool("dev"),
+		SimInterval:      time.Duration(v.GetInt("sim_interval_ms")) * time.Millisecond,
+		MaxSessions:      v.GetInt("max_sessions"),
+		SessionsDir:      v.GetString("sessions_dir"),
+		DBPath:           v.GetString("db_path"),
+		OpenAPISpecPath:  v.GetString("openapi_spec_path"),
+		WSOriginPatterns: wsOriginPatterns,
 	}
 }

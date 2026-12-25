@@ -12,6 +12,11 @@ import (
 	_ "modernc.org/sqlite" // pure-Go SQLite driver, registered as "sqlite"
 )
 
+const (
+	sqliteMaxOpenConns = 1
+	sqliteMaxIdleConns = 1
+)
+
 // defaultClasses are seeded on first run when the classes table is empty,
 // matching the Python DEFAULT_CLASSES (WRO 2026 traffic-sign palette).
 var defaultClasses = []db.InsertClassOrIgnoreParams{
@@ -37,6 +42,9 @@ func Open(dbPath string) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open db: %w", err)
 	}
+	// SQLite allows a single writer; bounding the pool avoids SQLITE_BUSY churn.
+	sqlDB.SetMaxOpenConns(sqliteMaxOpenConns)
+	sqlDB.SetMaxIdleConns(sqliteMaxIdleConns)
 	if err := sqlDB.PingContext(context.Background()); err != nil {
 		return nil, fmt.Errorf("ping db: %w", err)
 	}
