@@ -461,6 +461,7 @@ ban-relative-imports = "all"
 [lint.flake8-type-checking]
 strict = false
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
+runtime-evaluated-decorators = ["pydantic.validate_call"]
 
 # Formatting Configuration
 [format]

@@ -375,15 +375,6 @@ linters:
     gosec:
       excludes:
         - G104 # duplicate of errcheck
-      includes:
-        - G201 # SQL injection
-        - G202 # SQL injection
-        - G204 # command injection
-        - G301 # file permissions
-        - G302 # file permissions
-        - G304 # file inclusion
-        - G401 # weak crypto
-        - G402 # TLS InsecureSkipVerify
 
     errorlint:
       errorf: true
@@ -530,12 +521,6 @@ linters:
       - linters:
           - lll
         source: "^//go:generate "
-
-      # Repository pattern (sqlx + //go:embed — see go-architect §12) trips sqlclosecheck
-      - text: "Rows/Stmt was not closed"
-        path: _repository\.go$
-        linters:
-          - sqlclosecheck
 
 issues:
   max-issues-per-linter: 0

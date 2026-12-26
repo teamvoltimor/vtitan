@@ -30,7 +30,7 @@ log_cli_format = "%(name)s | %(message)s"
 
 [tool.ruff]
 line-length = 99
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "ANN"]

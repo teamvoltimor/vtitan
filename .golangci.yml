@@ -169,15 +169,6 @@ linters:
     gosec:
       excludes:
         - G104 # Duplicate of errcheck
-      includes:
-        - G201 # SQL injection
-        - G202 # SQL injection
-        - G204 # Command injection
-        - G301 # File permissions
-        - G302 # File permissions
-        - G304 # File inclusion
-        - G401 # Weak crypto
-        - G402 # TLS InsecureSkipVerify
 
     errorlint:
       errorf: true
@@ -258,12 +249,6 @@ linters:
       - linters:
           - lll
         source: "^//go:generate "
-
-      # SQL linter false positives for repository pattern
-      - text: "Rows/Stmt was not closed"
-        path: _repository\.go$
-        linters:
-          - sqlclosecheck
 
 issues:
   max-issues-per-linter: 0
