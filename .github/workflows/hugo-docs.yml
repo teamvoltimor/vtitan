@@ -31,7 +31,7 @@ jobs:
     name: Deploy to Cloudflare Pages
     runs-on: ubuntu-latest
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    # Workflow is workflow_dispatch only (no push trigger); remove dead push guard.
     steps:
       - uses: 11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -49,6 +49,7 @@ jobs:
         run: hugo --minify --gc
 
       - name: Deploy
+        # TODO: pin cloudflare/pages-action to a full commit SHA when network/gh access is available.
         uses: cloudflare/pages-action@v1
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

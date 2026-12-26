@@ -56,7 +56,7 @@ COPY ml-service/config/ config/
 COPY ml-service/src/ src/
 
 # Run as a dedicated non-root user. /app/data and /app/models are
-# volume-mounted at runtime (docker-compose.yml) and must stay writable by
+# volume-mounted at runtime (docker-compose.yaml) and must stay writable by
 # this uid, since Docker preserves the host mount's ownership over any image
 # layer's chown -- ensure the host-side directories are owned by 10001:10001
 # (or world-writable) before first run.
@@ -73,4 +73,4 @@ HEALTHCHECK --interval=10s --timeout=5s --retries=5 --start-period=30s \
     CMD python3 -c "import socket; socket.create_connection(('localhost', ${GRPC_PORT}), timeout=3)" || exit 1
 
 # DEFAULT_MODEL is optional; skip --model flag when unset.
-CMD ["sh", "-c", "python grpc_main.py ${DEFAULT_MODEL:+--model $DEFAULT_MODEL}"]
+CMD ["sh", "-c", "exec python grpc_main.py ${DEFAULT_MODEL:+--model $DEFAULT_MODEL}"]
