@@ -325,6 +325,7 @@ class TelemetryBridgeNode(Node):
         # the telemetry gRPC channel's connect/disconnect events -- see
         # _on_telemetry_channel_state_changed.
         self._backend_down = False
+        self._shutting_down = False
         self._system_status_pub = self.create_publisher(
             DiagnosticArray, self._topics.state_machine.system_status, QOS_LATCHED_STATE,
         )
@@ -592,6 +593,8 @@ class TelemetryBridgeNode(Node):
         stream threads call this independently, so it fires far more often
         than the connectivity state actually changes.
         """
+        if getattr(self, "_shutting_down", False):
+            return
         was_down = self._backend_down
         self._backend_down = not connected
         if connected and was_down:
@@ -652,8 +655,9 @@ class TelemetryBridgeNode(Node):
         entry.message = f"backend {status}"
         entry.values.append(KeyValue(key="url", value=self._backend_url))
         msg.status.append(entry)
-        if hasattr(self, "_system_status_pub"):
-            self._system_status_pub.publish(msg)
+        if getattr(self, "_shutting_down", False) or not hasattr(self, "_system_status_pub"):
+            return
+        self._system_status_pub.publish(msg)
 
     def _publish_ui_summary(self) -> None:
         """Publish the low-rate lidar/yaw/detection summary for the OLED.
@@ -890,6 +894,7 @@ class TelemetryBridgeNode(Node):
     @override
     def destroy_node(self) -> None:
         """Stop both gRPC channel threads before teardown."""
+        self._shutting_down = True
         self._command_channel.stop()
         self._telemetry_channel.stop()
         super().destroy_node()
