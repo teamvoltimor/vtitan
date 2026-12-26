@@ -595,6 +595,8 @@ class TelemetryBridgeNode(Node):
         """
         if getattr(self, "_shutting_down", False):
             return
+        if getattr(self, "_shutting_down", False):
+            return
         was_down = self._backend_down
         self._backend_down = not connected
         if connected and was_down:
@@ -657,7 +659,12 @@ class TelemetryBridgeNode(Node):
         msg.status.append(entry)
         if getattr(self, "_shutting_down", False) or not hasattr(self, "_system_status_pub"):
             return
-        self._system_status_pub.publish(msg)
+        try:
+            self._system_status_pub.publish(msg)
+        except Exception as exc:
+            if type(exc).__name__ == "InvalidHandle" or getattr(self, "_shutting_down", False):
+                return
+            raise
 
     def _publish_ui_summary(self) -> None:
         """Publish the low-rate lidar/yaw/detection summary for the OLED.
@@ -894,6 +901,7 @@ class TelemetryBridgeNode(Node):
     @override
     def destroy_node(self) -> None:
         """Stop both gRPC channel threads before teardown."""
+        self._shutting_down = True
         self._shutting_down = True
         self._command_channel.stop()
         self._telemetry_channel.stop()
