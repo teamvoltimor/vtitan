@@ -11,9 +11,10 @@ nearly all of them hold a CONSTANT steering value for their whole duration. For
 a quarter of a race the wheel runs open-loop AND the map takes in nothing. See
 adr:0055-escape-maneuver-selection.
 
-The flag ships OFF, so the first test pins the CURRENT behaviour and would fail
-if the default ever flipped silently. The third is the safety property that
-makes the flag safe to try at all: feeding the router must not move the wheel.
+The flag ships ON (since 2026-09-17, see adr:0055 and adr:0088), so the first
+test pins the shipped behaviour, the second tests the explicit OFF override,
+and the third guards the safety property that feeding the router must not move
+the wheel.
 """
 
 from __future__ import annotations
@@ -50,17 +51,17 @@ def _scan() -> LidarScan:
     )
 
 
-def _navigator(*, flag: bool) -> tuple[CoreNavigator, FakeGateway, list[int]]:
+def _navigator(*, flag: bool | None = None) -> tuple[CoreNavigator, FakeGateway, list[int]]:
     """A navigator mid-manoeuvre, with the router's ingest call counted.
 
     The spy wraps ``deform_waypoint`` rather than inspecting the sign map,
     because the fake gateway publishes no detections: what is under test is
     whether the router is CALLED at all during a manoeuvre, not what it would
-    have learned.
+    have learned. ``flag=None`` loads the shipped default; a bool overrides it.
     """
     tuning = NavigationTuning.load_default()
-    if flag:
-        tuning = tuning_with_overrides({"tick_router_during_maneuver": True}, group="escape", base=tuning)
+    if flag is not None:
+        tuning = tuning_with_overrides({"tick_router_during_maneuver": flag}, group="escape", base=tuning)
 
     router = SignRouter(
         [SignSpec(x=2.0, y=0.5, color=SignColor.RED)],
@@ -91,17 +92,17 @@ def _navigator(*, flag: bool) -> tuple[CoreNavigator, FakeGateway, list[int]]:
 
 
 class TestRouterTickDuringManeuver:
-    def test_shipped_default_skips_the_router(self) -> None:
-        """OFF (as shipped): a latched manoeuvre starves the router entirely."""
+    def test_shipped_default_ticks_the_router(self) -> None:
+        """ON (as shipped): the router keeps ingesting during a latched manoeuvre."""
+        nav, _gateway, calls = _navigator()
+        nav.step()
+        assert len(calls) == 1, "the shipped default must tick the router once per step"
+
+    def test_flag_off_skips_the_router(self) -> None:
+        """OFF (override): a latched manoeuvre skips the router entirely."""
         nav, _gateway, calls = _navigator(flag=False)
         nav.step()
-        assert calls == [], "the shipped path must not call the router mid-manoeuvre"
-
-    def test_flag_keeps_feeding_the_router(self) -> None:
-        """ON: the router is ticked even though the manoeuvre owns the chassis."""
-        nav, _gateway, calls = _navigator(flag=True)
-        nav.step()
-        assert len(calls) == 1, "the flag must tick the router exactly once per step"
+        assert calls == [], "turning the flag off must not call the router mid-manoeuvre"
 
     def test_flag_does_not_move_the_wheel(self) -> None:
         """The safety property: feeding the router must not change the command.

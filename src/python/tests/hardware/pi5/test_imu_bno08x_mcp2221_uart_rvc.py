@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 @pytest.fixture()
 def driver():
     """Create driver instance."""
-    config = RVCConfig()
+    config = RVCConfig(port=os.environ.get("BNO08X_UART_RVC_PORT", ""))
     return IMU_RVCDriver(config=config)
 
 

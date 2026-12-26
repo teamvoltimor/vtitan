@@ -1218,9 +1218,11 @@ class CoreNavigator(EscapeRecovery):
         and is separately dead (its gate excludes the reverse that dominates
         hardware side correction).
 
-        Ships OFF behind ``tick_router_during_maneuver``. Untested on the
-        track: the operator lost track access before it could be validated, and
-        the sim cannot stand in. See ``adr:0055-escape-maneuver-selection`` and
+        Ships ON since 2026-09-17 behind ``tick_router_during_maneuver``
+        (paired 256-case A/B flat-to-positive; replays ingest only while
+        dropping the deformed waypoint). See
+        ``adr:0055-escape-maneuver-selection``,
+        ``adr:0088-refuted-config-knobs``, and
         ``adr:0050-escape-steering-degrees-and-committed-side``.
         """
         router = self._sign_router
