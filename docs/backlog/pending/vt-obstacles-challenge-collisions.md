@@ -12,3 +12,10 @@ topics:
 Acceptance: The six collision, wrong-side and zero-lap cases pass.
 
 Filed from ralvaskills#v3hk8c triage, 2026-12-17.
+
+Progress (2026-12-26):
+- Re-verified deterministically via `pixi run -e dev pytest tests/unit/test_deviation_recovery.py tests/unit/test_obstacles_challenge_sim.py --tb=short -q` (`18 failed, 88 passed in 319.79s`):
+  - `go_obstacles_0003[East/counterclockwise]`: demo and vision collide at `(0.8465, 1.0239)` (`laps_completed=0`).
+  - `go_obstacles_0006[South/counterclockwise]`: demo completes `0` laps (`collided=False`); vision fails at `(0.6830, 1.8373, -1.4281)`.
+  - `go_obstacles_0009[North/clockwise]`: demo completes `0` laps; vision collides at `(0.8313, 0.9118, 2.0450)`.
+- Left controller tuning untouched pending full 256-case corpus evaluation.

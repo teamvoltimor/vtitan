@@ -52,6 +52,16 @@ class TestIMURVCConnection:
             pytest.skip(f"Cannot detect MCP2221: {e}")
 
 
+def _wait_for_data(driver, timeout_s: float = 0.25, interval_s: float = 0.02):
+    """Poll driver.get_data() until a sample arrives or the deadline expires."""
+    deadline = time.monotonic() + timeout_s
+    while True:
+        data = driver.get_data()
+        if data is not None or time.monotonic() >= deadline:
+            return data
+        time.sleep(interval_s)
+
+
 class TestIMURVCPolling:
     """Test IMU RVC polling."""
 
@@ -60,7 +70,7 @@ class TestIMURVCPolling:
         try:
             driver.connect()
             driver.start_polling()
-            time.sleep(0.2)
+            _wait_for_data(driver)
             driver.stop_polling()
             logger.info("Polling started and stopped")
         except Exception as e:
@@ -71,8 +81,7 @@ class TestIMURVCPolling:
         try:
             driver.connect()
             driver.start_polling()
-            time.sleep(0.2)
-            data = driver.get_data()
+            data = _wait_for_data(driver)
             if data:
                 logger.info(
                     "IMU RVC data",
@@ -97,8 +106,7 @@ class TestIMURVCQuaternion:
         try:
             driver.connect()
             driver.start_polling()
-            time.sleep(0.2)
-            data = driver.get_data()
+            data = _wait_for_data(driver)
             if data:
                 qx, qy, qz, qw = data.quaternion
                 magnitude = (qx**2 + qy**2 + qz**2 + qw**2) ** 0.5
