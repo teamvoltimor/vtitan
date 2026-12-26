@@ -16,3 +16,4 @@ Done (2026-12-26):
 - Fixed fixture to pass `port=os.environ.get("BNO08X_UART_RVC_PORT", "")` (matching the `Config.port` auto-detect contract; tests already `pytest.skip` when no hardware is attached).
 - Verified `cd src/python && pixi run -e dev pytest tests/hardware/pi5/test_imu_bno08x_mcp2221_uart_rvc.py -q -rs` -> `1 passed, 4 skipped, 0 errors in 1.19s`.
 - Note: also observed two pre-existing `PytestUnhandledThreadExceptionWarning` teardown warnings in `telemetry_bridge_node.py:602` (`InvalidHandle` after publisher destruction).
+- Follow-up (2026-12-26): Fixed the `InvalidHandle` teardown race in `telemetry_bridge_node.py` (`_shutting_down` guard in `destroy_node()`, commit `1fd3a12e`, pushed to `origin/master`). Verified `tests/ros2/test_telemetry_bridge_node.py` -> `18 passed in 1.41s`, no `InvalidHandle` traceback.
