@@ -12,3 +12,7 @@ topics:
 Acceptance: All four parking cases pass without a stale strict xfail.
 
 Filed from ralvaskills#v3hk8c triage, 2026-12-17.
+
+Done (2026-12-26):
+- Removed the stale `@pytest.mark.xfail(..., strict=True)` marker on `test_degenerate_approach_never_hits_a_wall_or_the_inner_block` in `src/python/tests/unit/test_parking.py`.
+- Verified all 4 cases pass with 0 XPASS in the 7-file pytest run (181 passed, 0 failed).

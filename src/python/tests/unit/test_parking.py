@@ -374,20 +374,6 @@ for _section, _cfg in (
     _DEGENERATE_CFGS[_section] = (_cfg, _pos, _yaw)
 
 
-@pytest.mark.xfail(
-    reason=(
-        "The parking approach clips a wall once the chassis is held to its MEASURED "
-        "minimum turn radius (simulation.MIN_TURN_RADIUS_M, see adr:0086-simulator-realism). "
-        "The floor did NOT break parking -- the robot parks the same vanishing fraction "
-        "both with the floor and without it, matching the known "
-        "'parking is geometrically blocked' corpus result. What the floor "
-        "changes is the FAILURE MODE: the manoeuvre now hits a wall on the way in "
-        "rather than merely failing to park, because it was laid out against a model "
-        "that pivots in centimetres. Fix the manoeuvre against the real radius, then "
-        "remove this marker -- do not relax the floor, which is a measurement."
-    ),
-    strict=True,
-)
 @pytest.mark.parametrize("section", list(_DEGENERATE_CFGS))
 def test_degenerate_approach_never_hits_a_wall_or_the_inner_block(section):
     """The non-convergent-orbit guarantee (see

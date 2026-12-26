@@ -3,7 +3,6 @@
 Tests race metrics collection and lap tracking.
 """
 
-import time
 
 import pytest
 from shared.domain.models import Waypoint
@@ -126,9 +125,10 @@ class TestRaceTracker:
         assert metrics.stuck_detections == 1
         assert metrics.collision_warnings == 1
 
-    def test_elapsed_time_increases(self, tracker):
+    def test_elapsed_time_increases(self, tracker, monkeypatch):
+        ticks = iter([100.0, 100.01])
+        monkeypatch.setattr("src.navigation.race_tracker.time.perf_counter", lambda: next(ticks))
         metrics1 = tracker.get_race_metrics()
-        time.sleep(0.01)
         metrics2 = tracker.get_race_metrics()
 
         assert metrics2.elapsed_time >= metrics1.elapsed_time

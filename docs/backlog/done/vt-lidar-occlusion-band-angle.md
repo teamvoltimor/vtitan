@@ -12,3 +12,7 @@ topics:
 Acceptance: Both occlusion tests use the configured 120-160 degree band and pass.
 
 Filed from ralvaskills#v3hk8c triage, 2026-12-17.
+
+Done (2026-12-26):
+- Updated `src/python/tests/unit/test_sim_lidar_sensor_model.py` lines 68 and 89 from 25-60 deg to the configured 120-160 deg band (`src/config/navigation/simulation/simulation.toml:86-87`).
+- Verified `tests/unit/test_sim_lidar_sensor_model.py` passes in the 7-file pytest run (181 passed, 0 failed).

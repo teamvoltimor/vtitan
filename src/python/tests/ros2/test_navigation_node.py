@@ -180,7 +180,7 @@ class TestGatewaySpeedClamp:
         published: list[AckermannDriveStamped] = []
         gateway._drive_publisher.publish = published.append
 
-        gateway.publish_drive(DriveCommand(speed_mps=0.5, steering_norm=0.0))
+        gateway.publish_drive(DriveCommand(speed_mps=RobotSpecs.MAX_SPEED_MPS + 0.2, steering_norm=0.0))
 
         assert published[0].drive.speed == pytest.approx(RobotSpecs.MAX_SPEED_MPS)
 
@@ -193,7 +193,7 @@ class TestGatewaySpeedClamp:
         published: list[AckermannDriveStamped] = []
         gateway._drive_publisher.publish = published.append
 
-        gateway.publish_drive(DriveCommand(speed_mps=-0.5, steering_norm=0.0))
+        gateway.publish_drive(DriveCommand(speed_mps=-(RobotSpecs.MAX_SPEED_MPS + 0.2), steering_norm=0.0))
 
         assert published[0].drive.speed == pytest.approx(-RobotSpecs.MAX_SPEED_MPS)
 
@@ -235,7 +235,9 @@ class TestGatewayLidarLocalization:
 
         walls = TrackWalls(_WIDTHS)
         angles = np.linspace(-math.pi, math.pi, RobotSpecs.LIDAR_SAMPLES, endpoint=False)
-        ranges = walls.raycast(true_x, true_y, true_yaw, angles)
+        sensor_x = true_x + RobotSpecs.LIDAR_MOUNT_X_OFFSET * math.cos(true_yaw)
+        sensor_y = true_y + RobotSpecs.LIDAR_MOUNT_X_OFFSET * math.sin(true_yaw)
+        ranges = walls.raycast(sensor_x, sensor_y, true_yaw, angles)
 
         # raycast()'s angles are already robot-frame (0 = forward), but
         # _lidar_callback now rotates whatever angle_min/max it's given by
@@ -572,7 +574,7 @@ class TestToWidthsDictNonBlind:
         navigator = TrackNavigator(metadata_path=_write_metadata(tmp_path, sample_metadata_open), num_laps=1)
         try:
             assert navigator._width_estimator is None
-            widths = navigator._to_widths_dict()
+            widths = navigator._believed_geometry().to_widths_dict()
             assert set(widths) == set(Section)
             assert widths[Section.NORTH] == pytest.approx(CORRIDOR_WIDTH_WIDE_MM / 1000)
             assert widths[Section.SOUTH] == pytest.approx(CORRIDOR_WIDTH_NARROW_MM / 1000)
@@ -586,10 +588,10 @@ class TestRobotStateGating:
     def test_entering_racing_resets_and_starts_driving(self, tmp_path, sample_metadata_open, ros_context):
         navigator = TrackNavigator(metadata_path=_write_metadata(tmp_path, sample_metadata_open), num_laps=1)
         try:
-            navigator._racing = False
+            navigator._racing_state._racing = False
             with mock.patch.object(navigator, "reset") as reset_mock:
                 navigator._on_robot_state(String(data="racing"))
-            assert navigator._racing is True
+            assert navigator._racing_state.is_racing is True
             reset_mock.assert_called_once()
         finally:
             navigator.destroy_node()
@@ -597,10 +599,10 @@ class TestRobotStateGating:
     def test_leaving_racing_stops_the_motors_immediately(self, tmp_path, sample_metadata_open, ros_context):
         navigator = TrackNavigator(metadata_path=_write_metadata(tmp_path, sample_metadata_open), num_laps=1)
         try:
-            navigator._racing = True
+            navigator._racing_state._racing = True
             with mock.patch.object(navigator._gateway, "publish_drive") as publish_mock:
                 navigator._on_robot_state(String(data="finished"))
-            assert navigator._racing is False
+            assert navigator._racing_state.is_racing is False
             publish_mock.assert_called_once_with(DriveCommand(speed_mps=0.0, steering_norm=0.0))
         finally:
             navigator.destroy_node()
@@ -608,7 +610,7 @@ class TestRobotStateGating:
     def test_a_repeated_non_racing_state_is_a_no_op(self, tmp_path, sample_metadata_open, ros_context):
         navigator = TrackNavigator(metadata_path=_write_metadata(tmp_path, sample_metadata_open), num_laps=1)
         try:
-            navigator._racing = False
+            navigator._racing_state._racing = False
             with (
                 mock.patch.object(navigator, "reset") as reset_mock,
                 mock.patch.object(navigator._gateway, "publish_drive") as publish_mock,
@@ -626,7 +628,7 @@ class TestControlLoop:
     def test_not_racing_holds_zero_and_never_steps(self, tmp_path, sample_metadata_open, ros_context):
         navigator = TrackNavigator(metadata_path=_write_metadata(tmp_path, sample_metadata_open), num_laps=1)
         try:
-            navigator._racing = False
+            navigator._racing_state._racing = False
             with (
                 mock.patch.object(navigator._gateway, "publish_drive") as publish_mock,
                 mock.patch.object(navigator._core_navigator, "step") as step_mock,
@@ -640,7 +642,7 @@ class TestControlLoop:
     def test_racing_and_sighted_steps_the_core_navigator(self, tmp_path, sample_metadata_open, ros_context):
         navigator = TrackNavigator(metadata_path=_write_metadata(tmp_path, sample_metadata_open), num_laps=1)
         try:
-            navigator._racing = True
+            navigator._racing_state._racing = True
             with mock.patch.object(navigator._core_navigator, "step") as step_mock:
                 navigator._control_loop()
             step_mock.assert_called_once()
@@ -650,7 +652,7 @@ class TestControlLoop:
     def test_racing_blind_with_direction_unknown_skips_belief_and_step(self, ros_context):
         navigator = TrackNavigator(metadata_path=None, num_laps=1)
         try:
-            navigator._racing = True
+            navigator._racing_state._racing = True
             with (
                 mock.patch.object(navigator, "_resolve_direction", return_value=True) as resolve_mock,
                 mock.patch.object(navigator, "_update_layout_belief") as belief_mock,
@@ -666,7 +668,7 @@ class TestControlLoop:
     def test_racing_blind_with_direction_known_updates_belief_then_steps(self, ros_context):
         navigator = TrackNavigator(metadata_path=None, num_laps=1)
         try:
-            navigator._racing = True
+            navigator._racing_state._racing = True
             with (
                 mock.patch.object(navigator, "_resolve_direction", return_value=False),
                 mock.patch.object(navigator, "_update_layout_belief") as belief_mock,
@@ -681,7 +683,7 @@ class TestControlLoop:
     def test_runtime_error_from_step_is_caught_and_stops_the_motors(self, tmp_path, sample_metadata_open, ros_context):
         navigator = TrackNavigator(metadata_path=_write_metadata(tmp_path, sample_metadata_open), num_laps=1)
         try:
-            navigator._racing = True
+            navigator._racing_state._racing = True
             with (
                 mock.patch.object(navigator._core_navigator, "step", side_effect=RuntimeError("boom")),
                 mock.patch.object(navigator._gateway, "publish_drive") as publish_mock,

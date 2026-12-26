@@ -12,3 +12,6 @@ Wide corridor east-clockwise and west-counterclockwise, lateral and heading (`te
 Acceptance: All four deviation-recovery cases recover within the 150-step budget.
 
 Filed from ralvaskills#v3hk8c triage, 2026-12-17.
+
+Progress (2026-12-26):
+- Confirmed all 4 cases still fail deterministically in the full suite (`19 failed, 1914 passed, 5 errors in 310.11s`): `test_wide_corridor[east-clockwise]` and `[west-counterclockwise]` for both lateral and heading kicks. Left controller tuning untouched to avoid regressing the wider simulation corpus without a focused controller redesign.

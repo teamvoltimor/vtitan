@@ -65,7 +65,7 @@ class TestChassisOcclusionBands:
 
     def test_the_bands_are_far_blinder_than_the_rest_of_the_sweep(self) -> None:
         angles, drop, _ = _sweep_stats()
-        band = (np.abs(angles) >= math.radians(25.0)) & (np.abs(angles) <= math.radians(60.0))
+        band = (np.abs(angles) >= math.radians(120.0)) & (np.abs(angles) <= math.radians(160.0))
 
         in_band = drop[band].mean()
         out_band = drop[~band].mean()
@@ -86,7 +86,7 @@ class TestChassisOcclusionBands:
         """
         gw = _gateway()
         angles = np.asarray(gw.get_lidar_scan().angles_rad)
-        band = (np.abs(angles) >= math.radians(25.0)) & (np.abs(angles) <= math.radians(60.0))
+        band = (np.abs(angles) >= math.radians(120.0)) & (np.abs(angles) <= math.radians(160.0))
 
         returned: list[float] = []
         for _ in range(_TICKS):

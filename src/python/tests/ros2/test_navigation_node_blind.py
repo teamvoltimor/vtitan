@@ -59,6 +59,7 @@ class TestGatewayBeliefUpdate:
         whatever those walls were, blind operation could never converge -- and
         a re-point that silently kept the old geometry would look identical.
         """
+        from shared.config.constants import RobotSpecs
         from src.navigation.localization import LidarLocalizer
         from src.navigation.track_geometry import TrackWalls
         from src.simulation.track_model import TrackModel
@@ -68,7 +69,8 @@ class TestGatewayBeliefUpdate:
         # raycast_scan takes a numpy array; estimate_position accepts either.
         angles_arr = np.linspace(-math.pi, math.pi, 360)
         angles = angles_arr.tolist()
-        ranges = TrackModel(true_widths).raycast_scan(truth.x, truth.y, 0.0, angles_arr).tolist()
+        sensor_x = truth.x + RobotSpecs.LIDAR_MOUNT_X_OFFSET
+        ranges = TrackModel(true_widths).raycast_scan(sensor_x, truth.y, 0.0, angles_arr).tolist()
 
         right = LidarLocalizer(TrackWalls(true_widths), shipped_group(LocalizationParams)).estimate_position(truth, 0.0, ranges, angles)
         wrong = LidarLocalizer(
@@ -202,10 +204,13 @@ class TestRunsWithNoScenarioFile:
     def test_no_metadata_plans_a_full_lap(self, ros_context) -> None:
         """A path built from the prior still has to be a drivable loop."""
         from src.ros2.navigation.node import TrackNavigator
+        from shared.domain.models import CorridorGeometry
 
         navigator = TrackNavigator(metadata_path=None, num_laps=3)
         try:
-            waypoints = navigator._plan(dict.fromkeys(Section, CorridorDimensions.NARROW))
+            waypoints = navigator._plan(
+                CorridorGeometry.from_width_dict(dict.fromkeys(Section, CorridorDimensions.NARROW))
+            )
             assert len(waypoints) > 4
             # Closes back on itself: a lap, not an out-and-back.
             span_x = max(p.x for p in waypoints) - min(p.x for p in waypoints)
@@ -631,6 +636,12 @@ class TestUpdateLayoutBelief:
                 mock.patch.object(navigator._gateway, "set_believed_walls") as set_walls_mock,
                 mock.patch.object(navigator._core_navigator, "replace_path") as replace_path_mock,
             ):
+                # First update adopts the initial prior (DeferredWidthBelief returns changed=False).
+                if navigator._width_gate is not None:
+                    assert navigator._update_layout_belief() is False
+                    # Mark a non-current section observed so the next gated update emits a change.
+                    navigator._width_estimator._observed.add(Section.NORTH)
+                    navigator._width_estimator._observed.add(Section.EAST)
                 assert navigator._update_layout_belief() is True
             set_walls_mock.assert_called_once()
             replace_path_mock.assert_called_once()

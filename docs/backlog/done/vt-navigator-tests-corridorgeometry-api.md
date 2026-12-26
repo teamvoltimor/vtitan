@@ -12,3 +12,7 @@ topics:
 Acceptance: Both AttributeErrors are gone.
 
 Filed from ralvaskills#v3hk8c triage, 2026-12-17.
+
+Done (2026-12-26):
+- Updated `tests/ros2/test_navigation_node.py:575` to call `navigator._believed_geometry().to_widths_dict()` and `tests/ros2/test_navigation_node_blind.py:208` to pass `CorridorGeometry.from_width_dict(...)` to `navigator._plan(...)`.
+- Verified both tests pass in the 7-file pytest run (181 passed, 0 failed).

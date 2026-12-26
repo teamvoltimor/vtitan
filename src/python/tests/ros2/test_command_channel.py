@@ -65,12 +65,8 @@ class TestRestartIdempotency:
             first_thread = channel._thread
             channel.stop()
             # _resolve_robot_id's own GET carries a 2.0s timeout, and the
-            # loop may be mid-call when stop() fires, so give this more
-            # headroom than a typical fast-poll teardown.
-            for _ in range(100):
-                if not first_thread.is_alive():
-                    break
-                time.sleep(0.1)
+            # loop may be mid-call when stop() fires, so join with headroom.
+            first_thread.join(timeout=10.0)
             assert not first_thread.is_alive()
 
             channel._command_backoff_delay = 30.0
