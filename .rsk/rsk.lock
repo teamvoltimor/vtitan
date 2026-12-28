@@ -2,122 +2,122 @@ version = 1
 
 [[skills]]
   name = "cli-tool-architect"
-  version = "1.1.2"
+  version = "1.3.0"
   source = "registry"
 
 [[skills]]
   name = "code-design-refactor"
-  version = "1.1.3"
+  version = "1.1.4"
   source = "registry"
 
 [[skills]]
   name = "ddd-architect"
-  version = "1.1.2"
-  source = "registry"
-
-[[skills]]
-  name = "docker-architect"
-  version = "1.7.1"
-  source = "registry"
-
-[[skills]]
-  name = "event-driven-architect"
-  version = "1.1.2"
-  source = "registry"
-
-[[skills]]
-  name = "go-architect"
-  version = "1.24.2"
-  source = "registry"
-
-[[skills]]
-  name = "gin-architect"
-  version = "1.1.1"
-  source = "registry"
-
-[[skills]]
-  name = "hexagonal-architecture"
-  version = "2.0.2"
-  source = "registry"
-
-[[skills]]
-  name = "hugo-architect"
-  version = "1.1.2"
-  source = "registry"
-
-[[skills]]
-  name = "improve-codebase-architecture"
-  version = "1.2.3"
-  source = "registry"
-
-[[skills]]
-  name = "performance-reviewer"
   version = "1.2.0"
   source = "registry"
 
 [[skills]]
+  name = "docker-architect"
+  version = "1.8.0"
+  source = "registry"
+
+[[skills]]
+  name = "event-driven-architect"
+  version = "1.2.0"
+  source = "registry"
+
+[[skills]]
+  name = "go-architect"
+  version = "1.26.0"
+  source = "registry"
+
+[[skills]]
+  name = "gin-architect"
+  version = "1.3.0"
+  source = "registry"
+
+[[skills]]
+  name = "hexagonal-architecture"
+  version = "2.1.0"
+  source = "registry"
+
+[[skills]]
+  name = "hugo-architect"
+  version = "1.2.0"
+  source = "registry"
+
+[[skills]]
+  name = "improve-codebase-architecture"
+  version = "1.2.4"
+  source = "registry"
+
+[[skills]]
+  name = "performance-reviewer"
+  version = "1.3.0"
+  source = "registry"
+
+[[skills]]
   name = "python-architect"
-  version = "1.7.0"
+  version = "1.9.0"
   source = "registry"
 
 [[skills]]
   name = "repo-tooling-architect"
-  version = "1.14.1"
+  version = "1.17.0"
   source = "registry"
 
 [[skills]]
   name = "rest-api-architect"
-  version = "1.2.5"
+  version = "1.5.0"
   source = "registry"
 
 [[skills]]
   name = "tdd"
-  version = "1.1.3"
+  version = "1.2.0"
   source = "registry"
 
 [[skills]]
   name = "ros2-architect"
-  version = "1.1.1"
+  version = "1.2.0"
   source = "registry"
 
 [[skills]]
   name = "grpc-architect"
-  version = "1.1.1"
+  version = "1.3.0"
   source = "registry"
 
 [[skills]]
   name = "secrets-architect"
-  version = "1.2.1"
+  version = "1.3.0"
   source = "registry"
 
 [[skills]]
   name = "ci-cd-architect"
-  version = "1.3.1"
+  version = "1.5.0"
   source = "registry"
 
 [[skills]]
   name = "docs-architect"
-  version = "1.3.2"
+  version = "1.5.0"
   source = "registry"
 
 [[skills]]
   name = "protobuf-architect"
-  version = "1.1.1"
+  version = "1.3.0"
   source = "registry"
 
 [[skills]]
   name = "rsk-guide"
-  version = "0.6.0"
+  version = "0.7.0"
   source = "registry"
 
 [[skills]]
   name = "commit-author"
-  version = "1.12.2"
+  version = "1.13.0"
   source = "registry"
 
 [[skills]]
   name = "token-economy"
-  version = "1.1.3"
+  version = "1.2.0"
   source = "registry"
 
 [[skills]]
@@ -127,60 +127,65 @@ version = 1
 
 [[skills]]
   name = "test-designer"
-  version = "1.8.1"
+  version = "1.9.0"
   source = "registry"
 
 [[skills]]
   name = "unslop"
-  version = "1.0.0"
+  version = "1.0.1"
   source = "registry"
 
 [[skills]]
   name = "guardrail-builder"
-  version = "1.0.0"
+  version = "1.1.0"
   source = "registry"
 
 [[skills]]
   name = "blast-radius-reviewer"
-  version = "1.0.0"
+  version = "1.0.1"
   source = "registry"
 
 [[skills]]
   name = "comment-hygiene"
-  version = "0.4.2"
+  version = "0.4.3"
   source = "registry"
 
 [[skills]]
   name = "app-reviewer"
-  version = "2.0.0"
+  version = "2.1.1"
   source = "registry"
 
 [[skills]]
   name = "app-planner"
-  version = "2.0.0"
+  version = "2.1.1"
   source = "registry"
 
 [[skills]]
   name = "ui-ux-architect"
-  version = "1.8.0"
+  version = "1.12.0"
   source = "registry"
 
 [[skills]]
   name = "mockup-architect"
-  version = "1.4.0"
+  version = "1.7.3"
   source = "registry"
 
 [[skills]]
   name = "react-architect"
-  version = "1.5.0"
+  version = "1.8.0"
   source = "registry"
 
 [[skills]]
   name = "notebook-source-writer"
-  version = "1.3.0"
+  version = "1.3.2"
   source = "registry"
 
 [[skills]]
   name = "typescript-architect"
+  version = "1.1.0"
+  source = "registry"
+
+[[skills]]
+  name = "d2-architect"
   version = "1.0.0"
   source = "registry"
